@@ -1,0 +1,53 @@
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Welcome from './pages/Welcome';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import CustomerDashboard from './pages/customers/CustomerDashboard';
+import PetHealthCard from './pages/customers/PetHealthCard';
+import NewAppointment from './pages/customers/NewAppointment';
+import RancherDashboard from './pages/ranchers/RancherDashboard';
+import RequestVisit from './pages/ranchers/RequestVisit';
+import HoldingDetails from './pages/ranchers/HoldingDetails';
+import SanitationDetails from './pages/ranchers/SanitationDetails';
+import TreatmentDetails from './pages/ranchers/TreatmentDetails';
+import VetDashboard from './pages/vets/VetDashboard';
+import VetCreateSchedule from './pages/vets/VetCreateSchedule';
+import VetClinicDashboard from './pages/vets/VetClinicDashboard';
+import VetPetDetails from './pages/vets/VetPetDetails';
+import VetAddRecord from './pages/vets/VetAddRecord'; 
+
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Welcome />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          
+          <Route path="/customers/dashboard" element={<CustomerDashboard />} />
+          <Route path="/pets/:id/health-card" element={<PetHealthCard />} />
+          <Route path="/appointments/new" element={<NewAppointment />} />
+                    
+          <Route path="/ranchers/dashboard" element={<RancherDashboard />} />
+          <Route path="/ranchers/visits/new" element={<RequestVisit />} />
+          <Route path="/ranchers/holdings/:id" element={<HoldingDetails />} />
+          <Route path="/ranchers/sanitations/:id" element={<SanitationDetails />} />
+          <Route path="/ranchers/treatments/:id" element={<TreatmentDetails />} />
+
+          <Route path="/vets/dashboard" element={<VetDashboard />} />
+          <Route path="/vets/schedule/new" element={<VetCreateSchedule />} />
+          <Route path="/vets/clinic" element={<VetClinicDashboard />} />
+          <Route path="/vets/clinic/pets/:id" element={<VetPetDetails />} />
+          <Route path="/vets/clinic/pets/:id/add-record" element={<VetAddRecord />} />
+
+          
+        </Routes>
+      </Router>
+    </AuthProvider>
+  );
+}
+
+export default App;
