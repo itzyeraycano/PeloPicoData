@@ -21,7 +21,7 @@ function VetClinicDashboard() {
 
     const fetchPets = async () => {
       try {
-        const response = await fetch('https://localhost:7137/Pets', {
+        const response = await fetch('https://bitian.com.ar:27000/Pets', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 

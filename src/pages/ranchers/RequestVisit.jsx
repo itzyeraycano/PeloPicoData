@@ -59,7 +59,7 @@ function RequestVisit() {
     };
 
     try {
-      const response = await fetch('https://localhost:7137/FarmVisits', {
+      const response = await fetch('https://bitian.com.ar:27000/FarmVisits', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

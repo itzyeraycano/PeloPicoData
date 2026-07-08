@@ -21,7 +21,7 @@ function TreatmentDetails() {
 
     const fetchTreatmentDetails = async () => {
       try {
-        const response = await fetch(`https://localhost:7137/FarmTreatments/${id}`, {
+        const response = await fetch(`https://bitian.com.ar:27000/FarmTreatments/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 

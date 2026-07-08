@@ -39,7 +39,7 @@ function VetAddRecord() {
       let payload = {};
 
       if (recordType === 'clinico') {
-        endpoint = `https://localhost:7137/MedicalRecords/${id}/treatment?diagnosis=${encodedDiagnosis}`;
+        endpoint = `https://bitian.com.ar:27000/MedicalRecords/${id}/treatment?diagnosis=${encodedDiagnosis}`;
         payload = {
           date: currentDate,
           medication: formData.medication,
@@ -47,7 +47,7 @@ function VetAddRecord() {
           observations: formData.observations
         };
       } else {
-        endpoint = `https://localhost:7137/MedicalRecords/${id}/vaccine?diagnosis=${encodedDiagnosis}`;
+        endpoint = `https://bitian.com.ar:27000/MedicalRecords/${id}/vaccine?diagnosis=${encodedDiagnosis}`;
         payload = {
           date: currentDate,
           vaccineName: formData.vaccineName,

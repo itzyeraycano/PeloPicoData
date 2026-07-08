@@ -23,7 +23,7 @@ function HoldingDetails() {
 
     const fetchHoldingData = async () => {
       try {
-        const farmResponse = await fetch(`https://localhost:7137/Farms/${id}`, {
+        const farmResponse = await fetch(`https://bitian.com.ar:27000/Farms/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -32,7 +32,7 @@ function HoldingDetails() {
           setHolding(farmData);
         }
 
-        const visitsResponse = await fetch(`https://localhost:7137/FarmVisits/${id}`, {
+        const visitsResponse = await fetch(`https://bitian.com.ar:27000/FarmVisits/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -46,7 +46,7 @@ function HoldingDetails() {
           for (const visit of visits) {
             const visitId = visit.id || visit.Id;
             
-            const sanResponse = await fetch(`https://localhost:7137/SanitationCampaigns/visit/${visitId}`, {
+            const sanResponse = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/visit/${visitId}`, {
               headers: { 'Authorization': `Bearer ${token}` }
             });
 
@@ -62,7 +62,7 @@ function HoldingDetails() {
               fetchedSanitations = [...fetchedSanitations, ...campaignsWithDate];
             }
 
-            const treatResponse = await fetch(`https://localhost:7137/FarmTreatments/visit/${visitId}`, {
+            const treatResponse = await fetch(`https://bitian.com.ar:27000/FarmTreatments/visit/${visitId}`, {
               headers: { 'Authorization': `Bearer ${token}` }
             });
 

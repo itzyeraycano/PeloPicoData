@@ -32,7 +32,7 @@ function PetHealthCard() {
 
     const fetchPetDetailsAndRecords = async () => {
       try {
-        const petResponse = await fetch(`https://localhost:7137/Pets/${id}`, {
+        const petResponse = await fetch(`https://bitian.com.ar:27000/Pets/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
@@ -41,7 +41,7 @@ function PetHealthCard() {
           setPetData(petResult);
         }
 
-        const recordsResponse = await fetch(`https://localhost:7137/MedicalRecords/pet/${id}`, {
+        const recordsResponse = await fetch(`https://bitian.com.ar:27000/MedicalRecords/pet/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
@@ -51,7 +51,7 @@ function PetHealthCard() {
           recordsResult = Array.isArray(res) ? res : (res.$values || []);
         }
 
-        const treatmentsResponse = await fetch(`https://localhost:7137/Treatments/${id}`, {
+        const treatmentsResponse = await fetch(`https://bitian.com.ar:27000/Treatments/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -77,7 +77,7 @@ function PetHealthCard() {
 
         setClinicalHistory(clinicalWithTreatments);
 
-        const vaccinesResponse = await fetch(`https://localhost:7137/MedicalRecords/vaccines/${id}`, {
+        const vaccinesResponse = await fetch(`https://bitian.com.ar:27000/MedicalRecords/vaccines/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 

@@ -21,7 +21,7 @@ function SanitationDetails() {
 
     const fetchSanitationDetails = async () => {
       try {
-        const response = await fetch(`https://localhost:7137/SanitationCampaigns/${id}`, {
+        const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 

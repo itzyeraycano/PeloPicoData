@@ -30,7 +30,7 @@ function RancherDashboard() {
         const payload = JSON.parse(atob(token.split('.')[1]));
         const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || payload.sub;
 
-        const userResponse = await fetch(`https://localhost:7137/Users/${userId}`, {
+        const userResponse = await fetch(`https://bitian.com.ar:27000/Users/${userId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
@@ -39,7 +39,7 @@ function RancherDashboard() {
           setUserData(userResult);
         }
 
-        const farmsResponse = await fetch(`https://localhost:7137/Farms/user/${userId}`, {
+        const farmsResponse = await fetch(`https://bitian.com.ar:27000/Farms/user/${userId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 

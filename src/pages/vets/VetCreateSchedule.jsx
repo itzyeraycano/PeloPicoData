@@ -47,10 +47,10 @@ function VetCreateSchedule() {
     const fetchOptions = async () => {
       try {
         const [petsResponse, farmsResponse] = await Promise.all([
-          fetch('https://localhost:7137/Pets', {
+          fetch('https://bitian.com.ar:27000/Pets', {
             headers: { 'Authorization': `Bearer ${token}` }
           }),
-          fetch('https://localhost:7137/Farms', {
+          fetch('https://bitian.com.ar:27000/Farms', {
             headers: { 'Authorization': `Bearer ${token}` }
           })
         ]);
@@ -121,7 +121,7 @@ function VetCreateSchedule() {
       let payload = {};
 
       if (scheduleType === 'clinic') {
-        endpoint = 'https://localhost:7137/Appointments';
+        endpoint = 'https://bitian.com.ar:27000/Appointments';
         payload = {
           petId: formData.targetId,
           veterinarianId: vetId,
@@ -131,7 +131,7 @@ function VetCreateSchedule() {
           status: 'Confirmada'
         };
       } else {
-        endpoint = 'https://localhost:7137/FarmVisits';
+        endpoint = 'https://bitian.com.ar:27000 /FarmVisits';
         payload = {
           farmId: formData.targetId,
           veterinarianId: vetId,

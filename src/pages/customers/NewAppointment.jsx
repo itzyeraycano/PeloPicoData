@@ -78,7 +78,7 @@ function NewAppointment() {
     };
 
     try {
-      const response = await fetch('https://localhost:7137/Appointments', {
+      const response = await fetch('https://bitian.com.ar:27000/Appointments', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

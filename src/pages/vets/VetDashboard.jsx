@@ -37,7 +37,7 @@ function VetDashboard() {
         
         setVetId(userId);
 
-        const userResponse = await fetch(`https://localhost:7137/Users/${userId}`, {
+        const userResponse = await fetch(`https://bitian.com.ar:27000/Users/${userId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -49,7 +49,7 @@ function VetDashboard() {
           setUserData({ name: 'Veterinario' });
         }
 
-        const pendingResponse = await fetch(`https://localhost:7137/VeterinarianSchedule/pending`, {
+        const pendingResponse = await fetch(`https://bitian.com.ar:27000/VeterinarianSchedule/pending`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -59,7 +59,7 @@ function VetDashboard() {
           setPendingRequests(pItems);
         }
 
-        const scheduleResponse = await fetch(`https://localhost:7137/VeterinarianSchedule/${userId}`, {
+        const scheduleResponse = await fetch(`https://bitian.com.ar:27000/VeterinarianSchedule/${userId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -93,7 +93,7 @@ function VetDashboard() {
     if (!item || !vetId) return;
 
     try {
-      const response = await fetch('https://localhost:7137/VeterinarianSchedule/decision', {
+      const response = await fetch('https://bitian.com.ar:27000/VeterinarianSchedule/decision', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

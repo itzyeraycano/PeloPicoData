@@ -35,7 +35,7 @@ function CustomerDashboard() {
         const payload = JSON.parse(atob(token.split('.')[1]));
         const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
 
-        const userResponse = await fetch(`https://localhost:7137/Users/${userId}`, {
+        const userResponse = await fetch(`https://bitian.com.ar:27000/Users/${userId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
@@ -44,7 +44,7 @@ function CustomerDashboard() {
           setUserData(userResult);
         }
 
-        const petsResponse = await fetch(`https://localhost:7137/Pets/user/${userId}`, {
+        const petsResponse = await fetch(`https://bitian.com.ar:27000/Pets/user/${userId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -55,7 +55,7 @@ function CustomerDashboard() {
           setPets(fetchedPets);
         }
 
-        const appointmentsResponse = await fetch(`https://localhost:7137/Appointments`, {
+        const appointmentsResponse = await fetch(`https://bitian.com.ar:27000/Appointments`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -100,7 +100,7 @@ function CustomerDashboard() {
 
   const handleLogout = async () => {
     try {
-      await fetch('https://localhost:7137/Auth/logout', {
+      await fetch('https://bitian.com.ar:27000/Auth/logout', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
