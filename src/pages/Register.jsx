@@ -31,7 +31,7 @@ function Register() {
     setSuccess(false);
 
     try {
-      const response = await fetch('https://localhost:7137/Auth/register', {
+      const response = await fetch('https://bitian.com.ar:27000/Auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
