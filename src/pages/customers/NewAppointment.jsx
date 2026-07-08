@@ -33,7 +33,7 @@ function NewAppointment() {
         const payload = JSON.parse(atob(token.split('.')[1]));
         const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
 
-        const response = await fetch(`https://localhost:7137/Pets/user/${userId}`, {
+        const response = await fetch(`https://bitian.com.ar:27000/Pets/user/${userId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
