@@ -25,6 +25,8 @@ import VetFarmDashboard from './pages/vets/farm/VetFarmDashboard';
 import VetFarmDetails from './pages/vets/farm/VetFarmDetails';
 import VetAddFarmTreatment from './pages/vets/farm/VetAddFarmTreatment';
 import VetSanitationRecord from './pages/vets/farm/VetSanitationRecord';
+import VetTreatmentDetails from './pages/vets/farm/VetTreatmentDetails';
+import VetSanitationDetails from './pages/vets/farm/VetSanitationDetails';
 
 function App() {
   return (
@@ -56,6 +58,8 @@ function App() {
           <Route path="/vets/farm/holdings/:id" element={<VetFarmDetails />} />
           <Route path="/vets/farm/holdings/:id/add-treatment" element={<VetAddFarmTreatment />} />
           <Route path="/vets/farm/holdings/:id/add-sanitation" element={<VetSanitationRecord />} />
+          <Route path="/vets/treatments/:id" element={<VetTreatmentDetails />} />
+          <Route path="/vets/sanitations/:id" element={<VetSanitationDetails />} />
 
           
         </Routes>

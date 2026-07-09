@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { roleThemes } from '../../utils/themeData';
@@ -8,9 +8,10 @@ function HoldingDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { token } = useAuth();
-  const theme = roleThemes.Rancher;
-
+  const theme = roleThemes.Rancher || { primary: '#f97316', bgImage: '/assets/bgs/rancher-bg.jpg' };
+  
   const [holding, setHolding] = useState(null);
+  const [ownerData, setOwnerData] = useState(null);
   const [sanitations, setSanitations] = useState([]);
   const [treatments, setTreatments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -30,6 +31,16 @@ function HoldingDetails() {
         if (farmResponse.ok) {
           const farmData = await farmResponse.json();
           setHolding(farmData);
+        }
+
+        const ownerResponse = await fetch(`https://bitian.com.ar:27000/Users/farm/${id}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (ownerResponse.ok) {
+          const oData = await ownerResponse.json();
+          const parsedOwner = Array.isArray(oData) ? oData[0] : (oData.$values ? oData.$values[0] : oData);
+          setOwnerData(parsedOwner);
         }
 
         const visitsResponse = await fetch(`https://bitian.com.ar:27000/FarmVisits/${id}`, {
@@ -87,7 +98,6 @@ function HoldingDetails() {
         setTreatments(fetchedTreatments);
 
       } catch (error) {
-        console.error(error);
       } finally {
         setIsLoading(false);
       }
@@ -96,7 +106,13 @@ function HoldingDetails() {
     fetchHoldingData();
   }, [id, token, navigate]);
 
-  if (isLoading) {
+  const formatDate = (dateString) => {
+    if (!dateString) return 'No disponible';
+    const date = new Date(dateString);
+    return isNaN(date.getTime()) ? 'Inválida' : `${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+  };
+
+  if (isLoading || !holding) {
     return (
       <div className="dashboard-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <h2>Cargando explotación...</h2>
@@ -104,90 +120,129 @@ function HoldingDetails() {
     );
   }
 
-  if (!holding) {
-    return (
-      <div className="dashboard-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column' }}>
-        <h2>No se encontró la explotación</h2>
-        <button className="btn-primary" onClick={() => navigate('/ranchers/dashboard')} style={{ backgroundColor: theme.primary, marginTop: '20px' }}>Volver</button>
-      </div>
-    );
-  }
+  const ownerName = ownerData?.name || ownerData?.Name || holding?.userName || holding?.UserName || 'Desconocido';
+  const ownerPhone = ownerData?.phone || ownerData?.Phone || 'No registrado';
+  const ownerAddress = ownerData?.address || ownerData?.Address || 'No registrada';
 
   return (
-    <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(255,255,255,0.96), rgba(255,255,255,0.96)), url(${theme.bgImage})`, padding: '20px', display: 'flex', justifyContent: 'center' }}>
-      <div className="section-card" style={{ maxWidth: '600px', width: '100%', padding: '30px', position: 'relative' }}>
+    <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.95), rgba(248,250,252,0.95)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px' }}>
+      <div style={{ width: '100%', maxWidth: '700px', backgroundColor: '#ffffff', borderRadius: '24px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         
-        <button className="btn-outline" onClick={() => navigate('/ranchers/dashboard')} style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px', border: 'none' }}>
-          <img src="/assets/icons/back.png" alt="" style={{ width: '14px', height: '14px' }} />
-          Volver al inicio
-        </button>
-
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <h1 style={{ color: '#0f172a', margin: '0 0 15px 0' }}>Detalles de Explotación</h1>
-          <h2 style={{ color: theme.primary, margin: '0 0 10px 0', fontSize: '22px' }}>{holding.name || holding.Name}</h2>
-          <p style={{ margin: '5px 0', color: '#475569' }}><strong>REGA:</strong> {holding.regaCode || holding.RegaCode || holding.rega || holding.Rega}</p>
-          <p style={{ margin: '5px 0', color: '#475569' }}><strong>Especie:</strong> {holding.species || holding.Species}</p>
+        <div style={{ padding: '24px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <button 
+            onClick={() => navigate('/ranchers/dashboard')} 
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#f1f5f9', border: 'none', cursor: 'pointer', color: '#0f172a' }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: '800', color: '#0f172a' }}>Mi Explotación</h1>
         </div>
 
-        <h3 style={{ fontSize: '18px', borderBottom: `2px solid ${theme.primary}`, paddingBottom: '10px', marginBottom: '20px' }}>Saneamientos</h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '40px' }}>
-          {sanitations.length === 0 ? (
-            <p style={{ color: '#64748b', fontSize: '14px' }}>No hay saneamientos registrados.</p>
-          ) : (
-            sanitations.map(san => {
-              const sanDate = new Date(san.displayDate);
-              const formattedDate = isNaN(sanDate.getTime()) ? 'Fecha desconocida' : `${sanDate.toLocaleDateString()} - ${sanDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
-              
-              return (
-                <div key={san.id || san.Id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', gap: '12px' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: '700', color: '#0f172a', marginBottom: '4px', wordBreak: 'break-word' }}>
-                      {san.campaignType || san.CampaignType || 'Campaña Oficial'}
+        <div style={{ padding: '24px' }}>
+          
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', padding: '24px', border: '2px solid #e2e8f0', borderRadius: '16px', marginBottom: '32px', backgroundColor: '#f8fafc' }}>
+            <div style={{ width: '100%', textAlign: 'center' }}>
+              <h2 style={{ margin: '0 0 12px 0', fontSize: '28px', fontWeight: '800', color: theme.primary, wordBreak: 'break-word' }}>{holding.name || holding.Name}</h2>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', fontSize: '15px', color: '#475569', fontWeight: '600' }}>
+                <span><strong>REGA:</strong> {holding.regaCode || holding.RegaCode || holding.rega || holding.Rega || 'N/A'}</span>
+                <span><strong>Especie:</strong> {holding.species || holding.Species || 'N/A'}</span>
+              </div>
+            </div>
+            
+            <div style={{ width: '100%', height: '1px', backgroundColor: '#e2e8f0', margin: '8px 0' }}></div>
+            
+            <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '24px', padding: '16px 0', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', flexShrink: 0 }}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
+                <span style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a' }}>{ownerName}</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '14px', color: '#64748b', fontWeight: '500' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <img src="/assets/icons/phone.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                    {ownerPhone}
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <img src="/assets/icons/address.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                    {ownerAddress}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '32px' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', marginBottom: '16px', borderBottom: '2px solid #f1f5f9', paddingBottom: '8px' }}>
+              Histórico Saneamientos
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {sanitations.length === 0 ? (
+                <p style={{ color: '#64748b', fontSize: '14px', textAlign: 'center', padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px' }}>No hay saneamientos registrados.</p>
+              ) : (
+                sanitations.map(sanitation => (
+                  <div key={sanitation.id || sanitation.Id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '13px', fontWeight: '700', color: theme.primary }}>{formatDate(sanitation.displayDate)}</span>
+                      <span style={{ fontSize: '16px', color: '#0f172a', fontWeight: '700' }}>{sanitation.campaignType || sanitation.CampaignType || 'Campaña Oficial'}</span>
                     </div>
-                    <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-word' }}>{formattedDate}</div>
+                    <button 
+                      onClick={() => navigate(`/ranchers/sanitations/${sanitation.id || sanitation.Id}`)}
+                      style={{ padding: '8px 16px', backgroundColor: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#475569', cursor: 'pointer' }}
+                    >
+                      Ver Detalles
+                    </button>
                   </div>
-                  <button 
-                    className="btn-outline" 
-                    onClick={() => navigate(`/ranchers/sanitations/${san.id || san.Id}`)}
-                    style={{ flexShrink: 0, marginTop: '2px' }}
-                  >
-                    Ver Detalles
-                  </button>
-                </div>
-              );
-            })
-          )}
-        </div>
+                ))
+              )}
+            </div>
+          </div>
 
-        <h3 style={{ fontSize: '18px', borderBottom: `2px solid ${theme.primary}`, paddingBottom: '10px', marginBottom: '20px' }}>Tratamientos</h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {treatments.length === 0 ? (
-            <p style={{ color: '#64748b', fontSize: '14px' }}>No hay tratamientos registrados.</p>
-          ) : (
-            treatments.map(treat => {
-              const treatDate = new Date(treat.displayDate);
-              const formattedDate = isNaN(treatDate.getTime()) ? 'Fecha desconocida' : `${treatDate.toLocaleDateString()} - ${treatDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
-              const treatName = treat.disease || treat.Disease || treat.diagnosis || treat.Diagnosis || treat.medication || treat.Medication || 'Tratamiento Veterinario';
-
-              return (
-                <div key={treat.id || treat.Id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', gap: '12px' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: '700', color: '#0f172a', marginBottom: '4px', wordBreak: 'break-word' }}>{treatName}</div>
-                    <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-word' }}>{formattedDate}</div>
+          <div style={{ marginBottom: '32px' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', marginBottom: '16px', borderBottom: '2px solid #f1f5f9', paddingBottom: '8px' }}>
+              Histórico Tratamientos
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {treatments.length === 0 ? (
+                <p style={{ color: '#64748b', fontSize: '14px', textAlign: 'center', padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px' }}>No hay tratamientos registrados.</p>
+              ) : (
+                treatments.map(treatment => (
+                  <div key={treatment.id || treatment.Id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '13px', fontWeight: '700', color: theme.primary }}>{formatDate(treatment.displayDate)}</span>
+                      <span style={{ fontSize: '16px', color: '#0f172a', fontWeight: '700' }}>{treatment.disease || treatment.Disease || treatment.diagnosis || treatment.Diagnosis || treatment.medication || treatment.Medication || 'Tratamiento Veterinario'}</span>
+                    </div>
+                    <button 
+                      onClick={() => navigate(`/ranchers/treatments/${treatment.id || treatment.Id}`)}
+                      style={{ padding: '8px 16px', backgroundColor: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#475569', cursor: 'pointer' }}
+                    >
+                      Ver Detalles
+                    </button>
                   </div>
-                  <button 
-                    className="btn-outline" 
-                    onClick={() => navigate(`/ranchers/treatments/${treat.id || treat.Id}`)}
-                    style={{ flexShrink: 0, marginTop: '2px' }}
-                  >
-                    Ver Detalles
-                  </button>
-                </div>
-              );
-            })
-          )}
-        </div>
+                ))
+              )}
+            </div>
+          </div>
 
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '32px' }}>
+            <button 
+              onClick={() => navigate('/ranchers/dashboard')}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b' }}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <span style={{ fontSize: '14px', fontWeight: '600' }}>Volver al inicio</span>
+            </button>
+          </div>
+
+        </div>
       </div>
     </div>
   );
