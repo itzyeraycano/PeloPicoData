@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { roleThemes } from '../../utils/themeData';
-import '../../styles.css';
+import { useAuth } from '../../../context/AuthContext';
+import { roleThemes } from '../../../utils/themeData';
+import '../../../styles.css';
 
 function VetAddRecord() {
   const { id } = useParams();

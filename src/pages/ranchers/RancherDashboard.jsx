@@ -53,7 +53,7 @@ function RancherDashboard() {
         let allVisits = [];
         for (const farm of fetchedFarms) {
           const farmId = farm.id || farm.Id;
-          const visitsResponse = await fetch(`https://localhost:7137/FarmVisits/${farmId}`, {
+          const visitsResponse = await fetch(`https://bitian.com.ar:27000/FarmVisits/${farmId}`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
 
@@ -93,7 +93,7 @@ function RancherDashboard() {
 
   const handleLogout = async () => {
     try {
-      await fetch('https://localhost:7137/Auth/logout', {
+      await fetch('https://bitian.com.ar:27000/Auth/logout', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

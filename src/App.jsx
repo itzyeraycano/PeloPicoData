@@ -3,20 +3,28 @@ import { AuthProvider } from './context/AuthContext';
 import Welcome from './pages/Welcome';
 import Login from './pages/Login';
 import Register from './pages/Register';
+
 import CustomerDashboard from './pages/customers/CustomerDashboard';
 import PetHealthCard from './pages/customers/PetHealthCard';
 import NewAppointment from './pages/customers/NewAppointment';
+
 import RancherDashboard from './pages/ranchers/RancherDashboard';
 import RequestVisit from './pages/ranchers/RequestVisit';
 import HoldingDetails from './pages/ranchers/HoldingDetails';
 import SanitationDetails from './pages/ranchers/SanitationDetails';
 import TreatmentDetails from './pages/ranchers/TreatmentDetails';
+
 import VetDashboard from './pages/vets/VetDashboard';
 import VetCreateSchedule from './pages/vets/VetCreateSchedule';
-import VetClinicDashboard from './pages/vets/VetClinicDashboard';
-import VetPetDetails from './pages/vets/VetPetDetails';
-import VetAddRecord from './pages/vets/VetAddRecord'; 
 
+import VetClinicDashboard from './pages/vets/clinic/VetClinicDashboard';
+import VetPetDetails from './pages/vets/clinic/VetPetDetails';
+import VetAddRecord from './pages/vets/clinic/VetAddRecord'; 
+
+import VetFarmDashboard from './pages/vets/farm/VetFarmDashboard';
+import VetFarmDetails from './pages/vets/farm/VetFarmDetails';
+import VetAddFarmTreatment from './pages/vets/farm/VetAddFarmTreatment';
+import VetSanitationRecord from './pages/vets/farm/VetSanitationRecord';
 
 function App() {
   return (
@@ -39,9 +47,15 @@ function App() {
 
           <Route path="/vets/dashboard" element={<VetDashboard />} />
           <Route path="/vets/schedule/new" element={<VetCreateSchedule />} />
+
           <Route path="/vets/clinic" element={<VetClinicDashboard />} />
           <Route path="/vets/clinic/pets/:id" element={<VetPetDetails />} />
           <Route path="/vets/clinic/pets/:id/add-record" element={<VetAddRecord />} />
+
+          <Route path="/vets/farm" element={<VetFarmDashboard />} />
+          <Route path="/vets/farm/holdings/:id" element={<VetFarmDetails />} />
+          <Route path="/vets/farm/holdings/:id/add-treatment" element={<VetAddFarmTreatment />} />
+          <Route path="/vets/farm/holdings/:id/add-sanitation" element={<VetSanitationRecord />} />
 
           
         </Routes>
