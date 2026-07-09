@@ -27,7 +27,7 @@ function RequestVisit() {
         const payload = JSON.parse(atob(token.split('.')[1]));
         const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || payload.sub;
 
-        const response = await fetch(`https://localhost:7137/Farms/user/${userId}`, {
+        const response = await fetch(`https://bitian.com.ar:27000/Farms/user/${userId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
