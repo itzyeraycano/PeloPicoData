@@ -43,23 +43,59 @@ function VetFarmDetails() {
           setOwnerData(parsedOwner);
         }
 
-        const sanitationsResponse = await fetch(`https://bitian.com.ar:27000/Sanitations/farm/${id}`, {
+        const visitsResponse = await fetch(`https://bitian.com.ar:27000/FarmVisits/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
-        if (sanitationsResponse.ok) {
-          const res = await sanitationsResponse.json();
-          setSanitations(Array.isArray(res) ? res : (res.$values || []));
+        let fetchedSanitations = [];
+        let fetchedTreatments = [];
+
+        if (visitsResponse.ok) {
+          const visitsData = await visitsResponse.json();
+          const visits = Array.isArray(visitsData) ? visitsData : (visitsData.$values || []);
+
+          for (const visit of visits) {
+            const visitId = visit.id || visit.Id;
+            
+            const sanResponse = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/visit/${visitId}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (sanResponse.ok) {
+              const sanData = await sanResponse.json();
+              const campaigns = Array.isArray(sanData) ? sanData : (sanData.$values ? sanData.$values : [sanData]);
+              
+              const campaignsWithDate = campaigns.map(c => ({
+                ...c,
+                displayDate: visit.visitDate || visit.VisitDate || visit.dateTime || visit.DateTime || c.date || c.Date
+              }));
+
+              fetchedSanitations = [...fetchedSanitations, ...campaignsWithDate];
+            }
+
+            const treatResponse = await fetch(`https://bitian.com.ar:27000/FarmTreatments/visit/${visitId}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (treatResponse.ok) {
+              const treatData = await treatResponse.json();
+              const visitTreatments = Array.isArray(treatData) ? treatData : (treatData.$values ? treatData.$values : [treatData]);
+
+              const treatmentsWithDate = visitTreatments.map(t => ({
+                ...t,
+                displayDate: visit.visitDate || visit.VisitDate || visit.dateTime || visit.DateTime || t.date || t.Date
+              }));
+
+              fetchedTreatments = [...fetchedTreatments, ...treatmentsWithDate];
+            }
+          }
         }
 
-        const treatmentsResponse = await fetch(`https://bitian.com.ar:27000/FarmTreatments/farm/${id}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
+        fetchedSanitations.sort((a, b) => new Date(b.displayDate) - new Date(a.displayDate));
+        setSanitations(fetchedSanitations);
 
-        if (treatmentsResponse.ok) {
-          const res = await treatmentsResponse.json();
-          setTreatments(Array.isArray(res) ? res : (res.$values || []));
-        }
+        fetchedTreatments.sort((a, b) => new Date(b.displayDate) - new Date(a.displayDate));
+        setTreatments(fetchedTreatments);
 
       } catch (error) {
       } finally {
@@ -91,7 +127,7 @@ function VetFarmDetails() {
     );
   }
 
-  const ownerName = ownerData?.name || ownerData?.Name || 'Desconocido';
+  const ownerName = ownerData?.name || ownerData?.Name || farmData?.userName || farmData?.UserName || 'Desconocido';
   const ownerPhone = ownerData?.phone || ownerData?.Phone || 'No registrado';
   const ownerAddress = ownerData?.address || ownerData?.Address || 'No registrada';
 
@@ -132,15 +168,15 @@ function VetFarmDetails() {
                   <circle cx="12" cy="7" r="4"></circle>
                 </svg>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
-                <span style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a' }}>{ownerName}</span>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '14px', color: '#64748b', fontWeight: '500' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <img src="/assets/icons/phone.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>{ownerName}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', fontSize: '15px', color: '#475569', fontWeight: '500' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <img src="/assets/icons/telefono.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                     {ownerPhone}
                   </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <img src="/assets/icons/address.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px', textAlign: 'center' }}>
+                    <img src="/assets/icons/ubicacion.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                     {ownerAddress}
                   </span>
                 </div>
@@ -159,8 +195,8 @@ function VetFarmDetails() {
                 sanitations.map(sanitation => (
                   <div key={sanitation.id || sanitation.Id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <span style={{ fontSize: '13px', fontWeight: '700', color: theme.primary }}>{formatDate(sanitation.date || sanitation.Date)}</span>
-                      <span style={{ fontSize: '16px', color: '#0f172a', fontWeight: '700' }}>{sanitation.campaign || sanitation.Campaign || 'Saneamiento General'}</span>
+                      <span style={{ fontSize: '13px', fontWeight: '700', color: theme.primary }}>{formatDate(sanitation.displayDate)}</span>
+                      <span style={{ fontSize: '16px', color: '#0f172a', fontWeight: '700' }}>{sanitation.campaignType || sanitation.CampaignType || 'Campaña Oficial'}</span>
                     </div>
                     <button 
                       style={{ padding: '8px 16px', backgroundColor: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#475569', cursor: 'pointer' }}
@@ -184,8 +220,8 @@ function VetFarmDetails() {
                 treatments.map(treatment => (
                   <div key={treatment.id || treatment.Id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <span style={{ fontSize: '13px', fontWeight: '700', color: theme.primary }}>{formatDate(treatment.date || treatment.Date)}</span>
-                      <span style={{ fontSize: '16px', color: '#0f172a', fontWeight: '700' }}>{treatment.medication || treatment.Medication || 'Tratamiento'}</span>
+                      <span style={{ fontSize: '13px', fontWeight: '700', color: theme.primary }}>{formatDate(treatment.displayDate)}</span>
+                      <span style={{ fontSize: '16px', color: '#0f172a', fontWeight: '700' }}>{treatment.disease || treatment.Disease || treatment.diagnosis || treatment.Diagnosis || treatment.medication || treatment.Medication || 'Tratamiento Veterinario'}</span>
                     </div>
                     <button 
                       style={{ padding: '8px 16px', backgroundColor: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#475569', cursor: 'pointer' }}
