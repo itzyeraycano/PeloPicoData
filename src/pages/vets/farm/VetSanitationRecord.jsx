@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../../context/AuthContext';
-import { roleThemes } from '../../../utils/themeData';
-import '../../../styles.css';
+import { useAuth } from '../../context/AuthContext';
+import { roleThemes } from '../../utils/themeData';
+import '../../styles.css';
 
 function VetSanitationRecord() {
   const { id } = useParams();
@@ -12,12 +12,31 @@ function VetSanitationRecord() {
   const theme = roleThemes.Vet || { primary: '#0ea5e9', bgImage: '/assets/bgs/vet-bg.jpg' };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [sanitationData, setSanitationData] = useState({
-    date: new Date().toISOString().split('T')[0],
-    campaign: '',
-    globalResult: 'Positivo',
-    positiveAnimals: []
-  });
+
+  const getInitialData = () => {
+    const data = location.state?.parsedData;
+    
+    if (!data) {
+      return {
+        date: new Date().toISOString().split('T')[0],
+        campaign: '',
+        globalResult: 'Negativo',
+        positiveAnimals: []
+      };
+    }
+
+    const parsedDate = data.visitDate || data.VisitDate;
+    const resultVal = data.overallResult || data.OverallResult;
+
+    return {
+      date: parsedDate ? new Date(parsedDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      campaign: data.campaignType || data.CampaignType || '',
+      globalResult: resultVal === 'Positivo' ? 'Positivo' : 'Negativo',
+      positiveAnimals: data.positiveAnimals || data.PositiveAnimals || []
+    };
+  };
+
+  const [sanitationData, setSanitationData] = useState(getInitialData());
 
   useEffect(() => {
     if (!token) {
@@ -35,7 +54,7 @@ function VetSanitationRecord() {
         date: new Date(sanitationData.date).toISOString(),
         campaign: sanitationData.campaign,
         result: sanitationData.globalResult,
-        positiveCrotals: sanitationData.positiveAnimals.map(a => a.crotal)
+        positiveCrotals: sanitationData.positiveAnimals
       };
 
       const response = await fetch(`https://bitian.com.ar:27000/Sanitations`, {
@@ -77,7 +96,7 @@ function VetSanitationRecord() {
           
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', marginBottom: '32px', fontSize: '18px', color: '#0f172a' }}>
             <div><strong>Fecha:</strong> {new Date(sanitationData.date).toLocaleDateString()}</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
               <strong>Campaña:</strong> 
               <input 
                 type="text" 
@@ -103,9 +122,9 @@ function VetSanitationRecord() {
                 {sanitationData.positiveAnimals.length === 0 ? (
                   <div style={{ padding: '16px', color: '#64748b' }}>No se han detectado positivos en el archivo.</div>
                 ) : (
-                  sanitationData.positiveAnimals.map((animal, index) => (
+                  sanitationData.positiveAnimals.map((crotal, index) => (
                     <div key={index} style={{ padding: '12px', borderBottom: index !== sanitationData.positiveAnimals.length - 1 ? '1px solid #e2e8f0' : 'none', backgroundColor: index % 2 === 0 ? '#ffffff' : '#f8fafc', fontWeight: '600', color: '#0f172a' }}>
-                      {animal.crotal}
+                      {crotal}
                     </div>
                   ))
                 )}

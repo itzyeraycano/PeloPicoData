@@ -112,20 +112,39 @@ function VetFarmDetails() {
     return isNaN(date.getTime()) ? 'Inválida' : `${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
   };
 
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      navigate(`/vets/farm/holdings/${id}/register-sanitation`, { state: { fileName: file.name } });
-    }
-  };
+  const handleFileUpload = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
 
-  if (isLoading || !farmData) {
-    return (
-      <div className="dashboard-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <h2>Cargando explotación...</h2>
-      </div>
-    );
-  }
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/visit/${id}/import`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          },
+          body: formData
+        });
+
+        if (response.ok) {
+          const parsedData = await response.json();
+          navigate(`/vets/farm/holdings/${id}/register-sanitation`, { state: { parsedData } });
+        }
+      } catch (error) {
+      }
+      
+      e.target.value = null;
+    };
+
+    if (isLoading || !farmData) {
+      return (
+        <div className="dashboard-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <h2>Cargando explotación...</h2>
+        </div>
+      );
+    }
 
   const ownerName = ownerData?.name || ownerData?.Name || farmData?.userName || farmData?.UserName || 'Desconocido';
   const ownerPhone = ownerData?.phone || ownerData?.Phone || 'No registrado';
