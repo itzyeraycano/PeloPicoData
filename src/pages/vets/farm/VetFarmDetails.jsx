@@ -134,16 +134,23 @@ function VetFarmDetails() {
         body: formData
       });
 
-      if (response.ok) {
+if (response.ok) {
         const parsedData = await response.json();
         navigate(`/vets/farm/holdings/${id}/add-sanitation`, { state: { parsedData } });
       } else {
-        const errorData = await response.json();
-        console.log("API Error:", errorData);
-        setUploadError('Hubo un problema al procesar el archivo.');
+        try {
+          const errorData = await response.json();
+          
+          if (errorData && errorData.error) {
+            setUploadError(errorData.error); 
+          } 
+          else {
+            setUploadError('Hubo un problema al procesar el archivo.');
+          }
+        } catch (e) {
+          setUploadError('Hubo un problema al procesar el archivo.');
+        }
       }
-    } catch (error) {
-      setUploadError('Error de conexión al intentar subir el archivo.');
     } finally {
       setIsUploading(false);
       e.target.value = null;
