@@ -130,7 +130,7 @@ function VetFarmDetails() {
 
         if (response.ok) {
           const parsedData = await response.json();
-          navigate(`/vets/farm/holdings/${id}/register-sanitation`, { state: { parsedData } });
+          navigate(`/vets/farm/holdings/${id}/add-sanitation`, { state: { parsedData } });
         }
       } catch (error) {
       }
