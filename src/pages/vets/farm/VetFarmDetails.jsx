@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../../context/AuthContext';
-import { roleThemes } from '../../../utils/themeData';
-import '../../../styles.css';
+import { useAuth } from '../../context/AuthContext';
+import { roleThemes } from '../../utils/themeData';
+import '../../styles.css';
 
 function VetFarmDetails() {
   const { id } = useParams();
@@ -15,6 +15,9 @@ function VetFarmDetails() {
   const [sanitations, setSanitations] = useState([]);
   const [treatments, setTreatments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   useEffect(() => {
     if (!token) {
@@ -113,38 +116,45 @@ function VetFarmDetails() {
   };
 
   const handleFileUpload = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+    const file = e.target.files[0];
+    if (!file) return;
 
-      const formData = new FormData();
-      formData.append('file', file);
+    setIsUploading(true);
+    setUploadError('');
 
-      try {
-        const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/visit/${id}/import`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`
-          },
-          body: formData
-        });
+    const formData = new FormData();
+    formData.append('file', file);
 
-        if (response.ok) {
-          const parsedData = await response.json();
-          navigate(`/vets/farm/holdings/${id}/add-sanitation`, { state: { parsedData } });
-        }
-      } catch (error) {
+    try {
+      const response = await fetch(`https://localhost:7137/SanitationCampaigns/visit/${id}/import`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      if (response.ok) {
+        const parsedData = await response.json();
+        navigate(`/vets/farm/holdings/${id}/add-sanitation`, { state: { parsedData } });
+      } else {
+        setUploadError('Hubo un problema al procesar el archivo.');
       }
-      
+    } catch (error) {
+      setUploadError('Error de conexión al intentar subir el archivo.');
+    } finally {
+      setIsUploading(false);
       e.target.value = null;
-    };
-
-    if (isLoading || !farmData) {
-      return (
-        <div className="dashboard-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-          <h2>Cargando explotación...</h2>
-        </div>
-      );
     }
+  };
+
+  if (isLoading || !farmData) {
+    return (
+      <div className="dashboard-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <h2>Cargando explotación...</h2>
+      </div>
+    );
+  }
 
   const ownerName = ownerData?.name || ownerData?.Name || farmData?.userName || farmData?.UserName || 'Desconocido';
   const ownerPhone = ownerData?.phone || ownerData?.Phone || 'No registrado';
@@ -187,15 +197,15 @@ function VetFarmDetails() {
                   <circle cx="12" cy="7" r="4"></circle>
                 </svg>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
-                <span style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a' }}>{ownerName}</span>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '14px', color: '#64748b', fontWeight: '500' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <img src="/assets/icons/phone.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>{ownerName}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', fontSize: '15px', color: '#475569', fontWeight: '500' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <img src="/assets/icons/telefono.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                     {ownerPhone}
                   </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <img src="/assets/icons/address.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px', textAlign: 'center' }}>
+                    <img src="/assets/icons/ubicacion.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                     {ownerAddress}
                   </span>
                 </div>
@@ -265,18 +275,22 @@ function VetFarmDetails() {
               <span style={{ fontSize: '20px', lineHeight: 0 }}>+</span> Añadir Tratamiento
             </button>
 
+            {uploadError && <p style={{ color: '#b91c1c', fontSize: '14px', textAlign: 'center', margin: '0' }}>{uploadError}</p>}
+
             <label 
-              style={{ width: '100%', padding: '16px', backgroundColor: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: '12px', color: '#475569', fontSize: '16px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', boxSizing: 'border-box' }}
-              onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.borderColor = '#94a3b8'; }}
-              onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; e.currentTarget.style.borderColor = '#cbd5e1'; }}
+              style={{ width: '100%', padding: '16px', backgroundColor: isUploading ? '#f1f5f9' : '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: '12px', color: '#475569', fontSize: '16px', fontWeight: '600', cursor: isUploading ? 'not-allowed' : 'pointer', transition: 'all 0.2s', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', boxSizing: 'border-box', opacity: isUploading ? 0.7 : 1 }}
+              onMouseOver={(e) => { if(!isUploading) { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.borderColor = '#94a3b8'; } }}
+              onMouseOut={(e) => { if(!isUploading) { e.currentTarget.style.backgroundColor = '#f8fafc'; e.currentTarget.style.borderColor = '#cbd5e1'; } }}
             >
-              Importar Saneamiento (Excel) 
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              <input type="file" accept=".csv, .xlsx, .xls" style={{ display: 'none' }} onChange={handleFileUpload} />
+              {isUploading ? 'Procesando archivo...' : 'Importar Saneamiento (Excel)'}
+              {!isUploading && (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              )}
+              <input type="file" accept=".csv, .xlsx, .xls" style={{ display: 'none' }} onChange={handleFileUpload} disabled={isUploading} />
             </label>
           </div>
 
