@@ -138,6 +138,8 @@ function VetFarmDetails() {
         const parsedData = await response.json();
         navigate(`/vets/farm/holdings/${id}/add-sanitation`, { state: { parsedData } });
       } else {
+        const errorData = await response.json();
+        console.log("API Error:", errorData);
         setUploadError('Hubo un problema al procesar el archivo.');
       }
     } catch (error) {
