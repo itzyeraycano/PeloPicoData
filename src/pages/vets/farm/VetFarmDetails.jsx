@@ -126,7 +126,7 @@ function VetFarmDetails() {
     formData.append('file', file);
 
     try {
-      const response = await fetch(`https://localhost:7137/SanitationCampaigns/visit/${id}/import`, {
+      const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/visit/${id}/import`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
