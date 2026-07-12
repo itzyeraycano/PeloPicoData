@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { roleThemes } from '../../utils/themeData';
-import '../../styles.css';
+import { useAuth } from '../../../context/AuthContext';
+import { roleThemes } from '../../../utils/themeData';
+import '../../../styles.css';
 
 function VetSanitationRecord() {
   const { id } = useParams();
