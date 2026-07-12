@@ -201,11 +201,11 @@ function VetFarmDetails() {
                 <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>{ownerName}</span>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', fontSize: '15px', color: '#475569', fontWeight: '500' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <img src="/assets/icons/telefono.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                    <img src="/assets/icons/phone.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                     {ownerPhone}
                   </span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '8px', textAlign: 'center' }}>
-                    <img src="/assets/icons/ubicacion.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                    <img src="/assets/icons/address.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                     {ownerAddress}
                   </span>
                 </div>
