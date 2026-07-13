@@ -12,6 +12,7 @@ function VetSanitationRecord() {
   const theme = roleThemes.Vet || { primary: '#0ea5e9', bgImage: '/assets/bgs/vet-bg.jpg' };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState({ type: '', message: '' });
 
   const getInitialData = () => {
     const data = location.state?.parsedData;
@@ -47,14 +48,15 @@ function VetSanitationRecord() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setFeedback({ type: '', message: '' });
 
     try {
       const payload = {
         farmId: id,
-        date: new Date(sanitationData.date).toISOString(),
-        campaign: sanitationData.campaign,
-        result: sanitationData.globalResult,
-        positiveCrotals: sanitationData.positiveAnimals
+        visitDate: new Date(sanitationData.date).toISOString(),
+        campaignType: sanitationData.campaign,
+        overallResult: sanitationData.globalResult,
+        positiveAnimals: sanitationData.positiveAnimals
       };
 
       const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns`, {
@@ -67,9 +69,15 @@ function VetSanitationRecord() {
       });
 
       if (response.ok) {
-        navigate(`/vets/farm/holdings/${id}`);
+        setFeedback({ type: 'success', message: 'Saneamiento registrado correctamente.' });
+        setTimeout(() => {
+          navigate(`/vets/farm/holdings/${id}`);
+        }, 2000);
+      } else {
+        setFeedback({ type: 'error', message: 'No se ha podido guardar el saneamiento. Revisa los datos.' });
       }
     } catch (error) {
+      setFeedback({ type: 'error', message: 'Error de conexión con el servidor.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -133,10 +141,17 @@ function VetSanitationRecord() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px' }}>
+            
+            {feedback.message && (
+              <div style={{ padding: '12px 16px', borderRadius: '8px', width: '100%', maxWidth: '350px', textAlign: 'center', fontWeight: '600', fontSize: '14px', color: feedback.type === 'success' ? '#15803d' : '#b91c1c', backgroundColor: feedback.type === 'success' ? '#dcfce7' : '#fee2e2', border: `1px solid ${feedback.type === 'success' ? '#bbf7d0' : '#fecaca'}` }}>
+                {feedback.message}
+              </div>
+            )}
+
             <button 
               onClick={handleSubmit}
-              disabled={isSubmitting}
-              style={{ padding: '16px', backgroundColor: theme.primary, border: 'none', borderRadius: '12px', color: '#ffffff', fontSize: '18px', fontWeight: '700', cursor: isSubmitting ? 'not-allowed' : 'pointer', opacity: isSubmitting ? 0.7 : 1, boxShadow: `0 4px 12px ${theme.primary}40`, width: '100%', maxWidth: '250px' }}
+              disabled={isSubmitting || feedback.type === 'success'}
+              style={{ padding: '16px', backgroundColor: theme.primary, border: 'none', borderRadius: '12px', color: '#ffffff', fontSize: '18px', fontWeight: '700', cursor: (isSubmitting || feedback.type === 'success') ? 'not-allowed' : 'pointer', opacity: (isSubmitting || feedback.type === 'success') ? 0.7 : 1, boxShadow: `0 4px 12px ${theme.primary}40`, width: '100%', maxWidth: '250px' }}
             >
               {isSubmitting ? 'Guardando...' : 'Guardar'}
             </button>
