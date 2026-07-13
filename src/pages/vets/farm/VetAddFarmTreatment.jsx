@@ -7,15 +7,17 @@ import '../../../styles.css';
 function VetAddFarmTreatment() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const theme = roleThemes.Vet || { primary: '#0ea5e9', bgImage: '/assets/bgs/vet-bg.jpg' };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   
   const [formData, setFormData] = useState({
     crotal: '',
     observations: '',
     medication: '',
+    dose: '',
     waitTime: ''
   });
 
@@ -27,15 +29,43 @@ function VetAddFarmTreatment() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setErrorMsg('');
 
     try {
+      let veterinarianId = user?.id || user?.Id;
+
+      if (!veterinarianId && token) {
+        try {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+          const decoded = JSON.parse(jsonPayload);
+          
+          veterinarianId = decoded.id || 
+                           decoded.Id || 
+                           decoded.nameid || 
+                           decoded.NameIdentifier || 
+                           decoded.sub ||
+                           decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
+        } catch (err) {
+        }
+      }
+
+      if (!veterinarianId) {
+        setErrorMsg('No se pudo identificar la sesión del veterinario.');
+        setIsSubmitting(false);
+        return;
+      }
+
       const payload = {
-        farmId: id,
-        crotal: formData.crotal,
-        observations: formData.observations,
-        medication: formData.medication,
-        waitTimeDays: parseInt(formData.waitTime, 10) || 0,
-        date: new Date().toISOString()
+        FarmId: id,
+        VeterinarianId: veterinarianId,
+        EarTagNumber: formData.crotal,
+        Observations: formData.observations,
+        Medication: formData.medication,
+        Dose: formData.dose,
+        WithdrawalPeriodDays: parseInt(formData.waitTime, 10) || 0,
+        VisitDate: new Date().toISOString()
       };
 
       const response = await fetch(`https://bitian.com.ar:27000/FarmTreatments`, {
@@ -49,8 +79,12 @@ function VetAddFarmTreatment() {
 
       if (response.ok) {
         navigate(`/vets/farm/holdings/${id}`);
+      } else {
+        const errorData = await response.json();
+        setErrorMsg(errorData.error || 'No se ha podido guardar el tratamiento.');
       }
     } catch (error) {
+      setErrorMsg('Error de conexión al servidor.');
     } finally {
       setIsSubmitting(false);
     }
@@ -113,7 +147,19 @@ function VetAddFarmTreatment() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', textAlign: 'center' }}>Tiempo de espera (dias)</label>
+              <label style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', textAlign: 'center' }}>Dosis</label>
+              <input 
+                type="text" 
+                name="dose"
+                value={formData.dose}
+                onChange={handleChange}
+                required
+                style={{ padding: '14px 16px', borderRadius: '12px', border: '2px solid #e2e8f0', fontSize: '16px', color: '#0f172a', outlineColor: theme.primary, textAlign: 'center' }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', textAlign: 'center' }}>Tiempo de espera (días)</label>
               <input 
                 type="number" 
                 name="waitTime"
@@ -125,10 +171,16 @@ function VetAddFarmTreatment() {
               />
             </div>
 
+            {errorMsg && (
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#fee2e2', border: '1px solid #fecaca', color: '#b91c1c', textAlign: 'center', fontWeight: '600' }}>
+                {errorMsg}
+              </div>
+            )}
+
             <button 
               type="submit" 
               disabled={isSubmitting}
-              style={{ marginTop: '24px', padding: '16px', backgroundColor: theme.primary, border: 'none', borderRadius: '12px', color: '#ffffff', fontSize: '18px', fontWeight: '700', cursor: isSubmitting ? 'not-allowed' : 'pointer', opacity: isSubmitting ? 0.7 : 1, boxShadow: `0 4px 12px ${theme.primary}40`, width: '100%', maxWidth: '250px', alignSelf: 'center' }}
+              style={{ marginTop: '12px', padding: '16px', backgroundColor: theme.primary, border: 'none', borderRadius: '12px', color: '#ffffff', fontSize: '18px', fontWeight: '700', cursor: isSubmitting ? 'not-allowed' : 'pointer', opacity: isSubmitting ? 0.7 : 1, boxShadow: `0 4px 12px ${theme.primary}40`, width: '100%', maxWidth: '250px', alignSelf: 'center' }}
             >
               {isSubmitting ? 'Guardando...' : 'Guardar'}
             </button>
