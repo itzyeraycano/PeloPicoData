@@ -26,40 +26,42 @@ function VetAddFarmTreatment() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrorMsg('');
 
     try {
-      let veterinarianId = user?.id || user?.Id;
+      let finalVetId = user?.id || user?.Id;
 
-      if (!veterinarianId && token) {
+      if (!finalVetId && token) {
         try {
           const base64Url = token.split('.')[1];
           const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
           const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
           const decoded = JSON.parse(jsonPayload);
           
-          veterinarianId = decoded.id || 
-                           decoded.Id || 
-                           decoded.nameid || 
-                           decoded.NameIdentifier || 
-                           decoded.sub ||
-                           decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
+          finalVetId = decoded.id || 
+                       decoded.Id || 
+                       decoded.nameid || 
+                       decoded.NameIdentifier || 
+                       decoded.sub ||
+                       decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
         } catch (err) {
         }
       }
 
-      if (!veterinarianId) {
+      if (!finalVetId) {
         setErrorMsg('No se pudo identificar la sesión del veterinario.');
         setIsSubmitting(false);
         return;
       }
 
       const payload = {
+        Id: "00000000-0000-0000-0000-000000000000",
+        VisitId: "00000000-0000-0000-0000-000000000000",
         FarmId: id,
-        VeterinarianId: veterinarianId,
+        VeterinarianId: finalVetId,
         EarTagNumber: formData.crotal,
         Observations: formData.observations,
         Medication: formData.medication,
@@ -81,7 +83,8 @@ function VetAddFarmTreatment() {
         navigate(`/vets/farm/holdings/${id}`);
       } else {
         const errorData = await response.json();
-        setErrorMsg(errorData.error || 'No se ha podido guardar el tratamiento.');
+        const backendMessage = errorData.error || errorData.title || JSON.stringify(errorData.errors || errorData);
+        setErrorMsg(`Bloqueo del servidor: ${backendMessage}`);
       }
     } catch (error) {
       setErrorMsg('Error de conexión al servidor.');
