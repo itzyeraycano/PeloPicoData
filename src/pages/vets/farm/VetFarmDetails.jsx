@@ -115,7 +115,7 @@ function VetFarmDetails() {
     return isNaN(date.getTime()) ? 'Inválida' : `${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
   };
 
-  const handleFileUpload = async (e) => {
+const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
@@ -133,7 +133,13 @@ function VetFarmDetails() {
         const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
         const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
         const decoded = JSON.parse(jsonPayload);
-        veterinarianId = decoded.nameid || decoded.NameIdentifier || decoded.id || decoded.Id;
+        
+        veterinarianId = decoded.id || 
+                         decoded.Id || 
+                         decoded.nameid || 
+                         decoded.NameIdentifier || 
+                         decoded.sub ||
+                         decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
       } catch (err) {
       }
     }
@@ -145,7 +151,6 @@ function VetFarmDetails() {
     }
 
     const uploadUrl = `https://bitian.com.ar:27000/SanitationCampaigns/import/${id}/${veterinarianId}`;
-    console.log("URL generada para la peticion:", uploadUrl);
 
     try {
       const response = await fetch(uploadUrl, {
