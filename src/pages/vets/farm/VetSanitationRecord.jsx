@@ -8,7 +8,7 @@ function VetSanitationRecord() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const theme = roleThemes.Vet || { primary: '#0ea5e9', bgImage: '/assets/bgs/vet-bg.jpg' };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,6 +57,31 @@ function VetSanitationRecord() {
     setFeedback({ type: '', message: '' });
 
     try {
+      let finalVetId = sanitationData.veterinarianId || user?.id || user?.Id;
+
+      if (!finalVetId && token) {
+        try {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+          const decoded = JSON.parse(jsonPayload);
+          
+          finalVetId = decoded.id || 
+                       decoded.Id || 
+                       decoded.nameid || 
+                       decoded.NameIdentifier || 
+                       decoded.sub ||
+                       decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
+        } catch (err) {
+        }
+      }
+
+      if (!finalVetId || finalVetId === '00000000-0000-0000-0000-000000000000') {
+        setFeedback({ type: 'error', message: 'No se pudo identificar la sesión del veterinario. Inicia sesión nuevamente.' });
+        setIsSubmitting(false);
+        return;
+      }
+
       const formattedAnimals = sanitationData.positiveAnimals.map(animal => 
         typeof animal === 'string' ? animal : (animal.crotal || '')
       ).filter(a => a !== '');
@@ -64,7 +89,7 @@ function VetSanitationRecord() {
       const payload = {
         Id: sanitationData.campaignId,
         VisitId: sanitationData.visitId,
-        VeterinarianId: sanitationData.veterinarianId,
+        VeterinarianId: finalVetId,
         FarmId: id,
         VisitDate: new Date(sanitationData.date).toISOString(),
         CampaignType: sanitationData.campaign,
@@ -87,7 +112,8 @@ function VetSanitationRecord() {
           navigate(`/vets/farm/holdings/${id}`);
         }, 2000);
       } else {
-        setFeedback({ type: 'error', message: 'No se ha podido guardar el saneamiento. Revisa los datos.' });
+        const errorData = await response.json();
+        setFeedback({ type: 'error', message: errorData.error || 'No se ha podido guardar el saneamiento. Revisa los datos.' });
       }
     } catch (error) {
       setFeedback({ type: 'error', message: 'Error de conexión con el servidor.' });
@@ -159,7 +185,7 @@ function VetSanitationRecord() {
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px' }}>
             
             {feedback.message && (
-              <div style={{ padding: '12px 16px', borderRadius: '8px', width: '100%', maxWidth: '350px', textAlign: 'center', fontWeight: '600', fontSize: '14px', color: feedback.type === 'success' ? '#15803d' : '#b91c1c', backgroundColor: feedback.type === 'success' ? '#dcfce7' : '#fee2e2', border: `1px solid ${feedback.type === 'success' ? '#bbf7d0' : '#fecaca'}` }}>
+              <div style={{ padding: '12px 16px', borderRadius: '8px', width: '100%', maxWidth: '400px', textAlign: 'center', fontWeight: '600', fontSize: '14px', color: feedback.type === 'success' ? '#15803d' : '#b91c1c', backgroundColor: feedback.type === 'success' ? '#dcfce7' : '#fee2e2', border: `1px solid ${feedback.type === 'success' ? '#bbf7d0' : '#fecaca'}` }}>
                 {feedback.message}
               </div>
             )}
