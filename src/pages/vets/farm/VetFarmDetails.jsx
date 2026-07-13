@@ -144,8 +144,11 @@ function VetFarmDetails() {
       return;
     }
 
+    const uploadUrl = `https://bitian.com.ar:27000/SanitationCampaigns/import/${id}/${veterinarianId}`;
+    console.log("URL generada para la peticion:", uploadUrl);
+
     try {
-      const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/import/${id}/${veterinarianId}`, {
+      const response = await fetch(uploadUrl, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
