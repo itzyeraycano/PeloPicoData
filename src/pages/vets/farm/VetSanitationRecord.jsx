@@ -51,12 +51,16 @@ function VetSanitationRecord() {
     setFeedback({ type: '', message: '' });
 
     try {
+      const formattedAnimals = sanitationData.positiveAnimals.map(animal => 
+        typeof animal === 'string' ? animal : (animal.crotal || '')
+      ).filter(a => a !== '');
+
       const payload = {
-        farmId: id,
-        visitDate: new Date(sanitationData.date).toISOString(),
-        campaignType: sanitationData.campaign,
-        overallResult: sanitationData.globalResult,
-        positiveAnimals: sanitationData.positiveAnimals
+        FarmId: id,
+        VisitDate: new Date(sanitationData.date).toISOString(),
+        CampaignType: sanitationData.campaign,
+        OverallResult: sanitationData.globalResult,
+        PositiveAnimals: formattedAnimals
       };
 
       const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns`, {
@@ -130,11 +134,14 @@ function VetSanitationRecord() {
                 {sanitationData.positiveAnimals.length === 0 ? (
                   <div style={{ padding: '16px', color: '#64748b' }}>No se han detectado positivos en el archivo.</div>
                 ) : (
-                  sanitationData.positiveAnimals.map((crotal, index) => (
-                    <div key={index} style={{ padding: '12px', borderBottom: index !== sanitationData.positiveAnimals.length - 1 ? '1px solid #e2e8f0' : 'none', backgroundColor: index % 2 === 0 ? '#ffffff' : '#f8fafc', fontWeight: '600', color: '#0f172a' }}>
-                      {crotal}
-                    </div>
-                  ))
+                  sanitationData.positiveAnimals.map((animal, index) => {
+                    const crotal = typeof animal === 'string' ? animal : (animal.crotal || '');
+                    return (
+                      <div key={index} style={{ padding: '12px', borderBottom: index !== sanitationData.positiveAnimals.length - 1 ? '1px solid #e2e8f0' : 'none', backgroundColor: index % 2 === 0 ? '#ffffff' : '#f8fafc', fontWeight: '600', color: '#0f172a' }}>
+                        {crotal}
+                      </div>
+                    );
+                  })
                 )}
               </div>
             </div>
