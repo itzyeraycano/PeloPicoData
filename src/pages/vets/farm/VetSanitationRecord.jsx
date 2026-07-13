@@ -19,6 +19,9 @@ function VetSanitationRecord() {
     
     if (!data) {
       return {
+        campaignId: '',
+        visitId: '',
+        veterinarianId: '',
         date: new Date().toISOString().split('T')[0],
         campaign: '',
         globalResult: 'Negativo',
@@ -30,6 +33,9 @@ function VetSanitationRecord() {
     const resultVal = data.overallResult || data.OverallResult;
 
     return {
+      campaignId: data.id || data.Id || '',
+      visitId: data.visitId || data.VisitId || '',
+      veterinarianId: data.veterinarianId || data.VeterinarianId || '',
       date: parsedDate ? new Date(parsedDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
       campaign: data.campaignType || data.CampaignType || '',
       globalResult: resultVal === 'Positivo' ? 'Positivo' : 'Negativo',
@@ -56,6 +62,9 @@ function VetSanitationRecord() {
       ).filter(a => a !== '');
 
       const payload = {
+        Id: sanitationData.campaignId,
+        VisitId: sanitationData.visitId,
+        VeterinarianId: sanitationData.veterinarianId,
         FarmId: id,
         VisitDate: new Date(sanitationData.date).toISOString(),
         CampaignType: sanitationData.campaign,
@@ -63,7 +72,7 @@ function VetSanitationRecord() {
         PositiveAnimals: formattedAnimals
       };
 
-      const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns`, {
+      const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/save`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
