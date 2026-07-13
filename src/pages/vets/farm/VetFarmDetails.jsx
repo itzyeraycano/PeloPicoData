@@ -116,64 +116,75 @@ function VetFarmDetails() {
   };
 
 const handleFileUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  const file = e.target.files[0];
+  if (!file) return;
 
-    setIsUploading(true);
-    setUploadError('');
+  setIsUploading(true);
+  setUploadError('');
 
-    const formData = new FormData();
-    formData.append('file', file);
+  const formData = new FormData();
+  formData.append('file', file);
 
-    let veterinarianId = user?.id || user?.Id;
+  let veterinarianId = user?.id || user?.Id;
 
-    if (!veterinarianId && token) {
-      try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-        const decoded = JSON.parse(jsonPayload);
-        
-        veterinarianId = decoded.id || 
-                         decoded.Id || 
-                         decoded.nameid || 
-                         decoded.NameIdentifier || 
-                         decoded.sub ||
-                         decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
-      } catch (err) {
-      }
-    }
-
-    if (!veterinarianId) {
-      setUploadError('No se pudo identificar la sesión del veterinario.');
-      setIsUploading(false);
-      return;
-    }
-
-    const uploadUrl = `https://bitian.com.ar:27000/SanitationCampaigns/import/${id}/${veterinarianId}`;
-
+  if (!veterinarianId && token) {
     try {
-      const response = await fetch(uploadUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
-        body: formData
-      });
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+      const decoded = JSON.parse(jsonPayload);
+      
+      veterinarianId = decoded.id || 
+                       decoded.Id || 
+                       decoded.nameid || 
+                       decoded.NameIdentifier || 
+                       decoded.sub ||
+                       decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
+    } catch (err) {
+    }
+  }
 
-      if (response.ok) {
-        const parsedData = await response.json();
-        navigate(`/vets/farm/holdings/${id}/add-sanitation`, { state: { parsedData } });
-      } else {
+  if (!veterinarianId) {
+    setUploadError('No se pudo identificar la sesión del veterinario.');
+    setIsUploading(false);
+    return;
+  }
+
+  const uploadUrl = `https://bitian.com.ar:27000/SanitationCampaigns/import/${id}/${veterinarianId}`;
+
+  try {
+    const response = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      },
+      body: formData
+    });
+
+    if (response.ok) {
+      const parsedData = await response.json();
+      navigate(`/vets/farm/holdings/${id}/add-sanitation`, { state: { parsedData } });
+    } else {
+      try {
+        const errorData = await response.json();
+        
+        if (errorData && errorData.error) {
+          setUploadError(errorData.error); 
+        } 
+        else {
+          setUploadError('Hubo un problema al procesar el archivo.');
+        }
+      } catch (e) {
         setUploadError('Hubo un problema al procesar el archivo.');
       }
-    } catch (error) {
-      setUploadError('Error de conexión al intentar subir el archivo.');
-    } finally {
-      setIsUploading(false);
-      e.target.value = null;
     }
-  };
+  } catch (error) {
+    setUploadError('Error de conexión al intentar subir el archivo.');
+  } finally {
+    setIsUploading(false);
+    e.target.value = null;
+  }
+};
 
   if (isLoading || !farmData) {
     return (
