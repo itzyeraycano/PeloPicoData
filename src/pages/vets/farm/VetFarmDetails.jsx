@@ -7,7 +7,7 @@ import '../../../styles.css';
 function VetFarmDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const theme = roleThemes.Vet || { primary: '#0ea5e9', bgImage: '/assets/bgs/vet-bg.jpg' };
   
   const [farmData, setFarmData] = useState(null);
@@ -125,8 +125,10 @@ function VetFarmDetails() {
     const formData = new FormData();
     formData.append('file', file);
 
+    const veterinarianId = user?.id || user?.Id || '';
+
     try {
-      const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/import/${id}`, {
+      const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/import/${id}/${veterinarianId}`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -180,7 +182,7 @@ function VetFarmDetails() {
         <div style={{ padding: '24px' }}>
           
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', padding: '24px', border: '2px solid #e2e8f0', borderRadius: '16px', marginBottom: '32px', backgroundColor: '#f8fafc' }}>
-            <div style={{ width: '100%', textAlign: 'center' }}>
+            <div style={{ width: '100%', textParagraph: 'center', textAlign: 'center' }}>
               <h2 style={{ margin: '0 0 12px 0', fontSize: '28px', fontWeight: '800', color: theme.primary, wordBreak: 'break-word' }}>{farmData.name || farmData.Name}</h2>
               <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', fontSize: '15px', color: '#475569', fontWeight: '600' }}>
                 <span><strong>REGA:</strong> {farmData.regaCode || farmData.RegaCode || 'N/A'}</span>
