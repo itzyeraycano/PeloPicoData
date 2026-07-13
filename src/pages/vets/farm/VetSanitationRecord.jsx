@@ -57,7 +57,7 @@ function VetSanitationRecord() {
         positiveCrotals: sanitationData.positiveAnimals
       };
 
-      const response = await fetch(`https://bitian.com.ar:27000/Sanitations`, {
+      const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
