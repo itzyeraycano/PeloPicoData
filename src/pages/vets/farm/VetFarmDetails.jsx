@@ -199,15 +199,15 @@ function VetFarmDetails() {
                   <circle cx="12" cy="7" r="4"></circle>
                 </svg>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>{ownerName}</span>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', fontSize: '15px', color: '#475569', fontWeight: '500' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <img src="/assets/icons/telefono.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
+                <span style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a' }}>{ownerName}</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '14px', color: '#64748b', fontWeight: '500' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <img src="/assets/icons/phone.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                     {ownerPhone}
                   </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px', textAlign: 'center' }}>
-                    <img src="/assets/icons/ubicacion.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <img src="/assets/icons/address.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                     {ownerAddress}
                   </span>
                 </div>
