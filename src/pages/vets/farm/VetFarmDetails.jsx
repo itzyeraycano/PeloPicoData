@@ -125,7 +125,24 @@ function VetFarmDetails() {
     const formData = new FormData();
     formData.append('file', file);
 
-    const veterinarianId = user?.id || user?.Id || '';
+    let veterinarianId = user?.id || user?.Id;
+
+    if (!veterinarianId && token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        const decoded = JSON.parse(jsonPayload);
+        veterinarianId = decoded.nameid || decoded.NameIdentifier || decoded.id || decoded.Id;
+      } catch (err) {
+      }
+    }
+
+    if (!veterinarianId) {
+      setUploadError('No se pudo identificar la sesión del veterinario.');
+      setIsUploading(false);
+      return;
+    }
 
     try {
       const response = await fetch(`https://bitian.com.ar:27000/SanitationCampaigns/import/${id}/${veterinarianId}`, {
