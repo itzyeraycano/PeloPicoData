@@ -13,26 +13,26 @@ function VetTreatmentDetails() {
   const [treatment, setTreatment] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const handleShareLink = (shareToken, type) => {
+    if (!shareToken) {
+      alert('No se ha encontrado un token de compartición para este registro.');
+      return;
+    }
+
+    const shareableUrl = `${window.location.origin}/shared/${type}/${shareToken}`;
+    
+    navigator.clipboard.writeText(shareableUrl).then(() => {
+      alert('Enlace de compartición copiado al portapapeles. Ya puedes enviárselo al ganadero.');
+    }).catch(() => {
+      alert('No se pudo copiar el enlace automáticamente.');
+    });
+  };
+
   useEffect(() => {
     if (!token) {
       navigate('/login');
       return;
     }
-
-    const handleShareLink = (shareToken, type) => {
-      if (!shareToken) {
-        alert('No se ha encontrado un token de compartición para este registro.');
-        return;
-      }
-
-      const shareableUrl = `${window.location.origin}/shared/${type}/${shareToken}`;
-      
-      navigator.clipboard.writeText(shareableUrl).then(() => {
-        alert('Enlace de compartición copiado al portapapeles. Ya puedes enviárselo al ganadero.');
-      }).catch(() => {
-        alert('No se pudo copiar el enlace automáticamente.');
-      });
-    };
 
     const fetchDetails = async () => {
       try {
@@ -66,7 +66,7 @@ function VetTreatmentDetails() {
       </div>
     );
   }
-console.log("Datos completos del tratamiento:", treatment);
+
   return (
     <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.95), rgba(248,250,252,0.95)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px' }}>
       <div style={{ width: '100%', maxWidth: '600px', backgroundColor: '#ffffff', borderRadius: '24px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -88,12 +88,12 @@ console.log("Datos completos del tratamiento:", treatment);
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Fecha</div>
-              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{formatDate(treatment.date || treatment.Date)}</div>
+              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{formatDate(treatment.visitDate || treatment.VisitDate)}</div>
             </div>
 
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Crotal</div>
-              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{treatment.crotal || 'No especificado'}</div>
+              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{treatment.earTagNumber || treatment.EarTagNumber || 'No especificado'}</div>
             </div>
 
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
@@ -108,7 +108,7 @@ console.log("Datos completos del tratamiento:", treatment);
 
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Tiempo de espera</div>
-              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{treatment.waitTimeDays || treatment.WaitTimeDays || 0} días</div>
+              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{treatment.withdrawalPeriodDays || treatment.WithdrawalPeriodDays || 0} días</div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
