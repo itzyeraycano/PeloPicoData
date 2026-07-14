@@ -13,6 +13,7 @@ import RequestVisit from './pages/ranchers/RequestVisit';
 import HoldingDetails from './pages/ranchers/HoldingDetails';
 import SanitationDetails from './pages/ranchers/SanitationDetails';
 import TreatmentDetails from './pages/ranchers/TreatmentDetails';
+import SharedSanitationView from './pages/ranchers/SharedSanitationView';
 
 import VetDashboard from './pages/vets/VetDashboard';
 import VetCreateSchedule from './pages/vets/VetCreateSchedule';
@@ -46,6 +47,7 @@ function App() {
           <Route path="/ranchers/holdings/:id" element={<HoldingDetails />} />
           <Route path="/ranchers/sanitations/:id" element={<SanitationDetails />} />
           <Route path="/ranchers/treatments/:id" element={<TreatmentDetails />} />
+          <Route path="/shared/sanitation/:token" element={<SharedSanitationView />} />
 
           <Route path="/vets/dashboard" element={<VetDashboard />} />
           <Route path="/vets/schedule/new" element={<VetCreateSchedule />} />

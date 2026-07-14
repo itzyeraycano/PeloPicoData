@@ -38,6 +38,21 @@ function VetSanitationDetails() {
     fetchDetails();
   }, [id, token, navigate]);
 
+  const handleShareLink = (shareToken) => {
+    if (!shareToken) {
+      alert('No se ha encontrado un token de compartición para este saneamiento.');
+      return;
+    }
+
+    const shareableUrl = `${window.location.origin}/shared/sanitation/${shareToken}`;
+    
+    navigator.clipboard.writeText(shareableUrl).then(() => {
+      alert('Enlace de compartición copiado al portapapeles. Ya puedes enviárselo al ganadero.');
+    }).catch(() => {
+      alert('No se pudo copiar el enlace automáticamente.');
+    });
+  };
+
   const formatDate = (dateString) => {
     if (!dateString) return 'No disponible';
     const date = new Date(dateString);
@@ -84,14 +99,14 @@ function VetSanitationDetails() {
             </div>
 
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-            <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Resultado</div>
-            <div style={{ 
+              <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Resultado</div>
+              <div style={{ 
                 fontSize: '16px', 
                 color: (sanitation.result || sanitation.Result) === 'Positivo' ? '#b91c1c' : '#15803d', 
                 fontWeight: '800' 
-            }}>
+              }}>
                 {(sanitation.result || sanitation.Result) === 'Positivo' ? 'Positivo' : 'Negativo'}
-            </div>
+              </div>
             </div>
 
             <div style={{ marginTop: '16px' }}>
@@ -109,6 +124,31 @@ function VetSanitationDetails() {
                 )}
               </div>
             </div>
+
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
+              <button 
+                onClick={() => handleShareLink(sanitation.shareToken || sanitation.ShareToken)}
+                style={{ 
+                  width: '100%',
+                  maxWidth: '300px',
+                  padding: '16px', 
+                  backgroundColor: theme.primary, 
+                  color: '#ffffff', 
+                  border: 'none', 
+                  borderRadius: '12px', 
+                  cursor: 'pointer', 
+                  fontWeight: '700',
+                  fontSize: '16px',
+                  boxShadow: `0 4px 12px ${theme.primary}40`,
+                  transition: 'transform 0.2s'
+                }}
+                onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.02)'}
+                onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
+              >
+                Compartir con Ganadero
+              </button>
+            </div>
+
           </div>
         </div>
       </div>
