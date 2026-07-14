@@ -19,6 +19,21 @@ function VetTreatmentDetails() {
       return;
     }
 
+    const handleShareLink = (shareToken, type) => {
+      if (!shareToken) {
+        alert('No se ha encontrado un token de compartición para este registro.');
+        return;
+      }
+
+      const shareableUrl = `${window.location.origin}/shared/${type}/${shareToken}`;
+      
+      navigator.clipboard.writeText(shareableUrl).then(() => {
+        alert('Enlace de compartición copiado al portapapeles. Ya puedes enviárselo al ganadero.');
+      }).catch(() => {
+        alert('No se pudo copiar el enlace automáticamente.');
+      });
+    };
+
     const fetchDetails = async () => {
       try {
         const response = await fetch(`https://bitian.com.ar:27000/FarmTreatments/${id}`, {
@@ -119,7 +134,7 @@ function VetTreatmentDetails() {
                 Compartir con Ganadero
               </button>
             </div>
-            
+
           </div>
         </div>
       </div>
