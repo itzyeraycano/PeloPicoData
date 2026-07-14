@@ -113,7 +113,7 @@ function VetTreatmentDetails() {
 
                         <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
               <button 
-                onClick={() => handleShareLink(sanitation.shareToken || sanitation.ShareToken, 'sanitation')}
+                onClick={() => handleShareLink(treatment.shareToken || treatment.ShareToken, 'treatment')}
                 style={{ 
                   width: '100%',
                   maxWidth: '300px',
