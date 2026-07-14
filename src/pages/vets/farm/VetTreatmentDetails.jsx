@@ -66,7 +66,7 @@ function VetTreatmentDetails() {
       </div>
     );
   }
-
+console.log("Datos completos del tratamiento:", treatment);
   return (
     <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.95), rgba(248,250,252,0.95)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px' }}>
       <div style={{ width: '100%', maxWidth: '600px', backgroundColor: '#ffffff', borderRadius: '24px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -111,7 +111,7 @@ function VetTreatmentDetails() {
               <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{treatment.waitTimeDays || treatment.WaitTimeDays || 0} días</div>
             </div>
 
-                        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
               <button 
                 onClick={() => handleShareLink(treatment.shareToken || treatment.ShareToken, 'treatment')}
                 style={{ 
