@@ -97,13 +97,13 @@ function Login() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', color: '#444', marginBottom: '6px' }}>Correo Electrónico</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box', fontSize: '15px', outline: 'none' }} />
+            <input type="email" autoComplete="new-password" value={email} onChange={(e) => setEmail(e.target.value)} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box', fontSize: '15px', outline: 'none' }} />
           </div>
 
           <div>
             <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', color: '#444', marginBottom: '6px' }}>Contraseña</label>
             <div style={{ position: 'relative' }}>
-              <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%', padding: '12px 16px', paddingRight: '45px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box', fontSize: '15px', outline: 'none' }} />
+              <input type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%', padding: '12px 16px', paddingRight: '45px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box', fontSize: '15px', outline: 'none' }} />
               <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px' }} title={showPassword ? "Ocultar contraseña" : "Ver contraseña"}>
                 {showPassword ? <EyeClosedIcon /> : <EyeOpenIcon />}
               </button>

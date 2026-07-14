@@ -36,7 +36,7 @@ function Register() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           ...formData, 
-          role: selectedRole // Enviamos el rol detectado de la URL al backend
+          role: selectedRole 
         })
       });
 
@@ -61,7 +61,7 @@ function Register() {
       display: 'flex', 
       alignItems: 'center', 
       justifyContent: 'center', 
-      backgroundImage: `url(${theme.bgImage})`, // Fondo dinámico por rol
+      backgroundImage: `url(${theme.bgImage})`, 
       backgroundSize: 'cover', 
       backgroundPosition: 'center', 
       padding: '20px', 
@@ -119,12 +119,12 @@ function Register() {
 
           <div style={{ gridColumn: '1 / -1' }}>
             <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', color: '#444', marginBottom: '6px' }}>Correo Electrónico</label>
-            <input type="email" name="email" value={formData.email} onChange={handleChange} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box', fontSize: '15px', outline: 'none' }} />
+            <input type="email" name="email" autoComplete="new-password" value={formData.email} onChange={handleChange} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box', fontSize: '15px', outline: 'none' }} />
           </div>
 
           <div style={{ gridColumn: '1 / -1' }}>
             <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', color: '#444', marginBottom: '6px' }}>Contraseña</label>
-            <input type="password" name="password" value={formData.password} onChange={handleChange} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box', fontSize: '15px', outline: 'none' }} />
+            <input type="password" name="password" autoComplete="new-password" value={formData.password} onChange={handleChange} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box', fontSize: '15px', outline: 'none' }} />
           </div>
 
           <div>
