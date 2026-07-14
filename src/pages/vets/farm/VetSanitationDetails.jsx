@@ -38,13 +38,13 @@ function VetSanitationDetails() {
     fetchDetails();
   }, [id, token, navigate]);
 
-  const handleShareLink = (shareToken) => {
+  const handleShareLink = (shareToken, type) => {
     if (!shareToken) {
-      alert('No se ha encontrado un token de compartición para este saneamiento.');
+      alert('No se ha encontrado un token de compartición para este registro.');
       return;
     }
 
-    const shareableUrl = `${window.location.origin}/shared/sanitation/${shareToken}`;
+    const shareableUrl = `${window.location.origin}/shared/${type}/${shareToken}`;
     
     navigator.clipboard.writeText(shareableUrl).then(() => {
       alert('Enlace de compartición copiado al portapapeles. Ya puedes enviárselo al ganadero.');
@@ -127,7 +127,7 @@ function VetSanitationDetails() {
 
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
               <button 
-                onClick={() => handleShareLink(sanitation.shareToken || sanitation.ShareToken)}
+                onClick={() => handleShareLink(sanitation.shareToken || sanitation.ShareToken, 'sanitation')}
                 style={{ 
                   width: '100%',
                   maxWidth: '300px',
