@@ -95,6 +95,31 @@ function VetTreatmentDetails() {
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Tiempo de espera</div>
               <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{treatment.waitTimeDays || treatment.WaitTimeDays || 0} días</div>
             </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
+              <button 
+                onClick={() => handleShareLink(sanitation.shareToken || sanitation.ShareToken, 'sanitation')}
+                style={{ 
+                  width: '100%',
+                  maxWidth: '300px',
+                  padding: '16px', 
+                  backgroundColor: theme.primary, 
+                  color: '#ffffff', 
+                  border: 'none', 
+                  borderRadius: '12px', 
+                  cursor: 'pointer', 
+                  fontWeight: '700',
+                  fontSize: '16px',
+                  boxShadow: `0 4px 12px ${theme.primary}40`,
+                  transition: 'transform 0.2s'
+                }}
+                onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.02)'}
+                onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
+              >
+                Compartir con Ganadero
+              </button>
+            </div>
+            
           </div>
         </div>
       </div>
