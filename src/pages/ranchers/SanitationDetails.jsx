@@ -59,11 +59,11 @@ function SanitationDetails() {
   const rawDate = details.date || details.visitDate || details.VisitDate || details.campaignDate || details.CampaignDate || details.Date;
   const formattedDate = (rawDate && rawDate !== '0001-01-01T00:00:00') ? new Date(rawDate).toLocaleDateString() : 'Fecha no especificada';
   
-  const resultStr = details.result || details.overallResult || details.OverallResult || details.Result || 'Desconocido';
-  const isPositive = String(resultStr).toLowerCase() === 'positivo';
-  
-  const animalsRaw = details.positiveCrotals || details.crotales || details.Crotales || details.positiveAnimals || details.PositiveAnimals;
-  const positiveAnimals = Array.isArray(animalsRaw) ? animalsRaw : (animalsRaw?.$values || []);
+  const rawAnimals = details.positiveCrotals || details.PositiveCrotals || details.positiveAnimals || details.PositiveAnimals || details.crotales || details.Crotales || [];
+  const positiveList = Array.isArray(rawAnimals) ? rawAnimals : (rawAnimals.$values || []);
+
+  const resultStr = details.result || details.Result || details.overallResult || details.OverallResult || 'Desconocido';
+  const isPositive = String(resultStr).toLowerCase().includes('positivo') || positiveList.length > 0;
 
   return (
     <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(255,255,255,0.75), rgba(255,255,255,0.75)), url(${theme.bgImage})`, padding: '20px', justifyContent: 'center' }}>
@@ -82,7 +82,7 @@ function SanitationDetails() {
           <p className="info-row">
             <strong>Resultado Global:</strong> 
             <span className={isPositive ? 'status-positive' : 'status-negative'}>
-              {resultStr}
+              {isPositive ? 'Positivo' : 'Negativo'}
             </span>
           </p>
         </div>
@@ -91,13 +91,13 @@ function SanitationDetails() {
         
         <div className="simple-list-container">
           <div className="simple-list-header">Crotales</div>
-          {!isPositive || positiveAnimals.length === 0 ? (
+          {positiveList.length === 0 ? (
             <div className="simple-list-row" style={{ color: '#15803d' }}>
               No hay animales positivos registrados.
             </div>
           ) : (
-            positiveAnimals.map((animal, index) => {
-              const crotal = typeof animal === 'string' ? animal : (animal.crotal || animal.Crotal || animal.id || animal.Id || 'Desconocido');
+            positiveList.map((animal, index) => {
+              const crotal = typeof animal === 'string' ? animal : (animal?.crotal || animal?.Crotal || animal?.id || animal?.Id || 'Desconocido');
               return (
                 <div key={index} className="simple-list-row">
                   {crotal}
