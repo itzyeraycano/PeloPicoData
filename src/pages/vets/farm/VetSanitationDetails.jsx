@@ -67,7 +67,9 @@ function VetSanitationDetails() {
     );
   }
 
-  const positiveCrotals = sanitation.positiveCrotals || sanitation.PositiveCrotals || [];
+  const positiveAnimalsList = sanitation.positiveAnimals || sanitation.PositiveAnimals || [];
+  const rawResult = sanitation.overallResult || sanitation.OverallResult || '';
+  const isPositive = rawResult.toString().toLowerCase() === 'positivo' || positiveAnimalsList.length > 0;
 
   return (
     <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.75), rgba(248,250,252,0.75)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px' }}>
@@ -90,7 +92,7 @@ function VetSanitationDetails() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Fecha</div>
-              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{formatDate(sanitation.date || sanitation.Date)}</div>
+              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{formatDate(sanitation.visitDate || sanitation.VisitDate || sanitation.date)}</div>
             </div>
 
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
@@ -102,10 +104,10 @@ function VetSanitationDetails() {
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Resultado</div>
               <div style={{ 
                 fontSize: '16px', 
-                color: (sanitation.result || sanitation.Result) === 'Positivo' ? '#b91c1c' : '#15803d', 
+                color: isPositive ? '#b91c1c' : '#15803d', 
                 fontWeight: '800' 
               }}>
-                {(sanitation.result || sanitation.Result) === 'Positivo' ? 'Positivo' : 'Negativo'}
+                {isPositive ? 'Positivo' : 'Negativo'}
               </div>
             </div>
 
@@ -113,12 +115,12 @@ function VetSanitationDetails() {
               <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '12px' }}>Animales Positivos</h3>
               <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
                 <div style={{ backgroundColor: '#f1f5f9', padding: '12px', fontWeight: '700', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>Crotales</div>
-                {positiveCrotals.length === 0 ? (
+                {positiveAnimalsList.length === 0 ? (
                   <div style={{ padding: '16px', color: '#64748b' }}>No hay animales positivos registrados.</div>
                 ) : (
-                  positiveCrotals.map((crotal, index) => (
-                    <div key={index} style={{ padding: '12px', borderBottom: index !== positiveCrotals.length - 1 ? '1px solid #e2e8f0' : 'none', backgroundColor: index % 2 === 0 ? '#ffffff' : '#f8fafc', fontWeight: '600', color: '#0f172a' }}>
-                      {crotal}
+                  positiveAnimalsList.map((crotal, index) => (
+                    <div key={index} style={{ padding: '12px', borderBottom: index !== positiveAnimalsList.length - 1 ? '1px solid #e2e8f0' : 'none', backgroundColor: index % 2 === 0 ? '#ffffff' : '#f8fafc', fontWeight: '600', color: '#0f172a' }}>
+                      {crotal.crotal || crotal.Crotal || crotal}
                     </div>
                   ))
                 )}
