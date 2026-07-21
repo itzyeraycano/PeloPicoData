@@ -56,13 +56,13 @@ function SanitationDetails() {
     );
   }
 
-  const rawDate = details.visitDate || details.VisitDate || details.campaignDate || details.CampaignDate || details.date || details.Date;
+  const rawDate = details.date || details.visitDate || details.VisitDate || details.campaignDate || details.CampaignDate || details.Date;
   const formattedDate = (rawDate && rawDate !== '0001-01-01T00:00:00') ? new Date(rawDate).toLocaleDateString() : 'Fecha no especificada';
   
-  const resultStr = details.overallResult || details.OverallResult || details.result || details.Result || 'Desconocido';
+  const resultStr = details.result || details.overallResult || details.OverallResult || details.Result || 'Desconocido';
   const isPositive = String(resultStr).toLowerCase() === 'positivo';
   
-  const animalsRaw = details.crotales || details.Crotales || details.positiveAnimals || details.PositiveAnimals;
+  const animalsRaw = details.positiveCrotals || details.crotales || details.Crotales || details.positiveAnimals || details.PositiveAnimals;
   const positiveAnimals = Array.isArray(animalsRaw) ? animalsRaw : (animalsRaw?.$values || []);
 
   return (
@@ -78,7 +78,7 @@ function SanitationDetails() {
         
         <div className="info-group">
           <p className="info-row"><strong>Fecha:</strong> {formattedDate}</p>
-          <p className="info-row"><strong>Campaña:</strong> {details.campaignType || details.campaignType || details.campaign || details.Campaign || 'Campaña Oficial'}</p>
+          <p className="info-row"><strong>Campaña:</strong> {details.campaignType || details.CampaignType || details.campaign || details.Campaign || 'Campaña Oficial'}</p>
           <p className="info-row">
             <strong>Resultado Global:</strong> 
             <span className={isPositive ? 'status-positive' : 'status-negative'}>
