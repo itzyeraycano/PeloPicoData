@@ -67,19 +67,13 @@ function VetSanitationDetails() {
     );
   }
 
-  const positiveAnimalsList = sanitation.positiveAnimals || sanitation.PositiveAnimals || sanitation.positiveCrotals || sanitation.PositiveCrotals || [];
-  const rawResult = sanitation.overallResult || sanitation.OverallResult || sanitation.result || sanitation.Result || '';
+  const positiveAnimalsList = sanitation.positiveAnimals || sanitation.PositiveAnimals || [];
+  const rawResult = sanitation.overallResult || sanitation.OverallResult || '';
   const isPositive = rawResult.toString().toLowerCase() === 'positivo' || positiveAnimalsList.length > 0;
 
   return (
-    <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.75), rgba(248,250,252,0.75)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px', flexDirection: 'column', gap: '20px' }}>
-      
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', backgroundColor: '#1e293b', color: '#10b981', padding: '16px', borderRadius: '12px', overflowX: 'auto', fontSize: '14px', border: '2px solid #ef4444' }}>
-        <div style={{ color: '#f8fafc', fontWeight: 'bold', marginBottom: '8px' }}>DATOS CRUDOS DEL BACKEND:</div>
-        <pre style={{ margin: 0 }}>{JSON.stringify(sanitation, null, 2)}</pre>
-      </div>
-
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', backgroundColor: '#ffffff', borderRadius: '24px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.75), rgba(248,250,252,0.75)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px' }}>
+      <div style={{ width: '100%', maxWidth: '600px', backgroundColor: '#ffffff', borderRadius: '24px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         
         <div style={{ padding: '24px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '16px' }}>
           <button 
@@ -98,7 +92,7 @@ function VetSanitationDetails() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Fecha</div>
-              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{formatDate(sanitation.visitDate || sanitation.VisitDate || sanitation.date || sanitation.Date)}</div>
+              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{formatDate(sanitation.visitDate || sanitation.VisitDate || sanitation.date)}</div>
             </div>
 
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
