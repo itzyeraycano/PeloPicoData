@@ -67,19 +67,11 @@ function VetSanitationDetails() {
     );
   }
 
-  const positiveAnimalsList = sanitation.positiveAnimals || sanitation.PositiveAnimals || sanitation.positiveCrotals || sanitation.PositiveCrotals || [];
-  const rawResult = sanitation.overallResult || sanitation.OverallResult || sanitation.result || sanitation.Result || '';
-  const isPositive = rawResult.toString().toLowerCase() === 'positivo' || positiveAnimalsList.length > 0;
+  const positiveCrotals = sanitation.positiveCrotals || sanitation.PositiveCrotals || [];
 
   return (
-    <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.75), rgba(248,250,252,0.75)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px', flexDirection: 'column', gap: '20px' }}>
-      
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', backgroundColor: '#1e293b', color: '#10b981', padding: '16px', borderRadius: '12px', overflowX: 'auto', fontSize: '14px', border: '2px solid #ef4444' }}>
-        <div style={{ color: '#f8fafc', fontWeight: 'bold', marginBottom: '8px' }}>DATOS CRUDOS DEL BACKEND:</div>
-        <pre style={{ margin: 0 }}>{JSON.stringify(sanitation, null, 2)}</pre>
-      </div>
-
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', backgroundColor: '#ffffff', borderRadius: '24px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.75), rgba(248,250,252,0.75)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px' }}>
+      <div style={{ width: '100%', maxWidth: '600px', backgroundColor: '#ffffff', borderRadius: '24px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         
         <div style={{ padding: '24px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '16px' }}>
           <button 
@@ -98,7 +90,7 @@ function VetSanitationDetails() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Fecha</div>
-              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{formatDate(sanitation.visitDate || sanitation.VisitDate || sanitation.date || sanitation.Date)}</div>
+              <div style={{ fontSize: '16px', color: '#0f172a', fontWeight: '600' }}>{formatDate(sanitation.date || sanitation.Date)}</div>
             </div>
 
             <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
@@ -110,10 +102,10 @@ function VetSanitationDetails() {
               <div style={{ fontSize: '14px', fontWeight: '700', color: theme.primary, marginBottom: '4px' }}>Resultado</div>
               <div style={{ 
                 fontSize: '16px', 
-                color: isPositive ? '#b91c1c' : '#15803d', 
+                color: (sanitation.result || sanitation.Result) === 'Positivo' ? '#b91c1c' : '#15803d', 
                 fontWeight: '800' 
               }}>
-                {isPositive ? 'Positivo' : 'Negativo'}
+                {(sanitation.result || sanitation.Result) === 'Positivo' ? 'Positivo' : 'Negativo'}
               </div>
             </div>
 
@@ -121,12 +113,12 @@ function VetSanitationDetails() {
               <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '12px' }}>Animales Positivos</h3>
               <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
                 <div style={{ backgroundColor: '#f1f5f9', padding: '12px', fontWeight: '700', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>Crotales</div>
-                {positiveAnimalsList.length === 0 ? (
+                {positiveCrotals.length === 0 ? (
                   <div style={{ padding: '16px', color: '#64748b' }}>No hay animales positivos registrados.</div>
                 ) : (
-                  positiveAnimalsList.map((crotal, index) => (
-                    <div key={index} style={{ padding: '12px', borderBottom: index !== positiveAnimalsList.length - 1 ? '1px solid #e2e8f0' : 'none', backgroundColor: index % 2 === 0 ? '#ffffff' : '#f8fafc', fontWeight: '600', color: '#0f172a' }}>
-                      {crotal.crotal || crotal.Crotal || crotal}
+                  positiveCrotals.map((crotal, index) => (
+                    <div key={index} style={{ padding: '12px', borderBottom: index !== positiveCrotals.length - 1 ? '1px solid #e2e8f0' : 'none', backgroundColor: index % 2 === 0 ? '#ffffff' : '#f8fafc', fontWeight: '600', color: '#0f172a' }}>
+                      {crotal}
                     </div>
                   ))
                 )}
