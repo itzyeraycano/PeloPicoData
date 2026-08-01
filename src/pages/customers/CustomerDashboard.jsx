@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { roleThemes } from '../../utils/themeData';
+import { localDatabase } from '../../db';
 import '../../styles.css';
 
 const petAvatars = {
@@ -19,6 +20,20 @@ function CustomerDashboard() {
   const [appointments, setAppointments] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   useEffect(() => {
     if (token === undefined) {
@@ -35,42 +50,60 @@ function CustomerDashboard() {
         const payload = JSON.parse(atob(token.split('.')[1]));
         const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
 
-        const userResponse = await fetch(`https://bitian.com.ar:27000/Users/${userId}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
+        let userDataResult = null;
+        let fetchedPets = [];
+        let allAppointments = [];
+
+        if (navigator.onLine) {
+          try {
+            const userResponse = await fetch(`https://bitian.com.ar:27000/Users/${userId}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (userResponse.ok) {
+              userDataResult = await userResponse.json();
+              await localDatabase.Users.put({ ...userDataResult, Id: userId });
+            }
+
+            const petsResponse = await fetch(`https://bitian.com.ar:27000/Pets/user/${userId}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (petsResponse.ok) {
+              const res = await petsResponse.json();
+              fetchedPets = Array.isArray(res) ? res : (res.$values || []);
+              const petsToCache = fetchedPets.map(p => ({ ...p, Id: p.id || p.Id, UserId: userId }));
+              await localDatabase.Pets.bulkPut(petsToCache);
+            }
+
+            const appointmentsResponse = await fetch(`https://bitian.com.ar:27000/Appointments`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (appointmentsResponse.ok) {
+              const res = await appointmentsResponse.json();
+              allAppointments = Array.isArray(res) ? res : (res.$values || []);
+              const appsToCache = allAppointments.map(a => ({ ...a, Id: a.id || a.Id }));
+              await localDatabase.ClinicAppointments.bulkPut(appsToCache);
+            }
+          } catch (e) {
+            userDataResult = await localDatabase.Users.get(userId);
+            fetchedPets = await localDatabase.Pets.where({ UserId: userId }).toArray();
+            allAppointments = await localDatabase.ClinicAppointments.toArray();
+          }
+        } else {
+          userDataResult = await localDatabase.Users.get(userId);
+          fetchedPets = await localDatabase.Pets.where({ UserId: userId }).toArray();
+          allAppointments = await localDatabase.ClinicAppointments.toArray();
+        }
+
+        setUserData(userDataResult);
+        setPets(fetchedPets || []);
+
+        const activeAppointments = (allAppointments || []).filter(app => {
+          const status = (app.status || app.Status || '').toLowerCase();
+          return status !== 'completada' && status !== 'completado';
         });
         
-        if (userResponse.ok) {
-          const userResult = await userResponse.json();
-          setUserData(userResult);
-        }
-
-        const petsResponse = await fetch(`https://bitian.com.ar:27000/Pets/user/${userId}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        let fetchedPets = [];
-        if (petsResponse.ok) {
-          const res = await petsResponse.json();
-          fetchedPets = Array.isArray(res) ? res : (res.$values || []);
-          setPets(fetchedPets);
-        }
-
-        const appointmentsResponse = await fetch(`https://bitian.com.ar:27000/Appointments`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        if (appointmentsResponse.ok) {
-          const res = await appointmentsResponse.json();
-          const allAppointments = Array.isArray(res) ? res : (res.$values || []);
-          
-          const activeAppointments = allAppointments.filter(app => {
-            const status = (app.status || app.Status || '').toLowerCase();
-            return status !== 'completada' && status !== 'completado';
-          });
-          
-          activeAppointments.sort((a, b) => new Date(a.dateTime || a.DateTime) - new Date(b.dateTime || b.DateTime));
-          setAppointments(activeAppointments);
-        }
+        activeAppointments.sort((a, b) => new Date(a.dateTime || a.DateTime) - new Date(b.dateTime || b.DateTime));
+        setAppointments(activeAppointments);
 
       } catch (error) {
         console.error(error);
@@ -80,7 +113,7 @@ function CustomerDashboard() {
     };
 
     fetchDashboardData();
-  }, [token, navigate]);
+  }, [token, navigate, isOnline]);
 
   const calculateAge = (birthDateString) => {
     if (!birthDateString) return 'Edad desconocida';
@@ -168,6 +201,21 @@ function CustomerDashboard() {
       </div>
 
       <div className="main-content">
+        {!isOnline && (
+          <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '12px 20px', borderRadius: '8px', marginBottom: '20px', fontWeight: '600', fontSize: '14px', border: '1px solid #f87171', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+              <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+              <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+              <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+              <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+              <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+            Estás trabajando sin conexión. Visualizando información guardada en tu dispositivo.
+          </div>
+        )}
+
         <div className="header-container">
           <div className="header-title-box">
             <button className="hamburger-btn" onClick={() => setIsSidebarOpen(true)}>
