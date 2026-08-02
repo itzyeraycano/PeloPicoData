@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { roleThemes } from '../../utils/themeData';
-import { db } from '../../db';
+import { localDatabase } from '../../db';
 import '../../styles.css';
 
 function PetHealthCard() {
