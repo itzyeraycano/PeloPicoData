@@ -14,7 +14,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg}'],
-        navigateFallback: '/index.html'
+        navigateFallback: '/index.html',
+        maximumFileSizeToCacheInBytes: 5000000
       },
       manifest: {
         name: 'PeloPicoData',
