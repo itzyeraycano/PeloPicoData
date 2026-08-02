@@ -6,9 +6,15 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: 'generateSW',
       registerType: 'autoUpdate',
+      injectRegister: 'auto',
       devOptions: {
         enabled: true
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg}'],
+        navigateFallback: '/index.html'
       },
       manifest: {
         name: 'PeloPicoData',
@@ -23,10 +29,6 @@ export default defineConfig({
             type: 'image/png'
           }
         ]
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg}'],
-        navigateFallback: '/index.html' // Esto salva la vida en aplicaciones React
       }
     })
   ]
