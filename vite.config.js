@@ -14,6 +14,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg}'],
+        globIgnores: ['**/logo.png'],
         navigateFallback: '/index.html',
         maximumFileSizeToCacheInBytes: 5000000
       },
