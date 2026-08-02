@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { roleThemes } from '../../utils/themeData';
+import { db } from '../../db';
 import '../../styles.css';
 
 function PetHealthCard() {
@@ -19,6 +20,7 @@ function PetHealthCard() {
   const [clinicalHistory, setClinicalHistory] = useState([]);
   const [vaccines, setVaccines] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
     if (token === undefined) {
@@ -36,10 +38,13 @@ function PetHealthCard() {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
-        if (petResponse.ok) {
-          const petResult = await petResponse.json();
-          setPetData(petResult);
+        if (!petResponse.ok) {
+          throw new Error('Network error');
         }
+
+        const petResult = await petResponse.json();
+        setPetData(petResult);
+        await db.Pets.put(petResult);
 
         const recordsResponse = await fetch(`https://bitian.com.ar:27000/MedicalRecords/pet/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
@@ -49,6 +54,9 @@ function PetHealthCard() {
         if (recordsResponse.ok) {
           const res = await recordsResponse.json();
           recordsResult = Array.isArray(res) ? res : (res.$values || []);
+          if (recordsResult.length > 0) {
+            await db.MedicalRecords.bulkPut(recordsResult);
+          }
         }
 
         const treatmentsResponse = await fetch(`https://bitian.com.ar:27000/Treatments/${id}`, {
@@ -59,6 +67,9 @@ function PetHealthCard() {
         if (treatmentsResponse.ok) {
           const res = await treatmentsResponse.json();
           treatmentsResult = Array.isArray(res) ? res : (res.$values || []);
+          if (treatmentsResult.length > 0) {
+            await db.Treatments.bulkPut(treatmentsResult);
+          }
         }
 
         const clinicalWithTreatments = recordsResult.map(record => {
@@ -85,10 +96,46 @@ function PetHealthCard() {
           const res = await vaccinesResponse.json();
           const vaccinesResult = Array.isArray(res) ? res : (res.$values || []);
           setVaccines(vaccinesResult);
+          if (vaccinesResult.length > 0) {
+            await db.Vaccines.bulkPut(vaccinesResult);
+          }
         }
 
+        setIsOffline(false);
+
       } catch (error) {
-        console.error(error);
+        setIsOffline(true);
+
+        const localPet = await db.Pets.get(id);
+        if (localPet) {
+          setPetData(localPet);
+        }
+
+        const allRecords = await db.MedicalRecords.toArray();
+        const recordsResult = allRecords.filter(r => String(r.petId || r.PetId || r.petid) === String(id));
+
+        const treatmentsResult = await db.Treatments.toArray();
+
+        const clinicalWithTreatments = recordsResult.map(record => {
+          const recordId = String(record.id || record.Id || '').toLowerCase();
+          
+          const relatedTreatments = treatmentsResult.filter(t => {
+            const treatmentRecordId = String(t.medicalRecordId || t.MedicalRecordId || t.medicalrecordid || '').toLowerCase();
+            return treatmentRecordId === recordId;
+          });
+
+          return {
+            ...record,
+            treatments: relatedTreatments
+          };
+        });
+
+        setClinicalHistory(clinicalWithTreatments);
+
+        const allVaccines = await db.Vaccines.toArray();
+        const vaccinesResult = allVaccines.filter(v => String(v.petId || v.PetId || v.petid) === String(id));
+        setVaccines(vaccinesResult);
+
       } finally {
         setIsLoading(false);
       }
@@ -131,6 +178,12 @@ function PetHealthCard() {
     <div className="dashboard-container" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.75), rgba(248,250,252,0.75)), url(${theme.bgImage})`, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', minHeight: '100vh', padding: '20px' }}>
       <div style={{ width: '100%', maxWidth: '700px', backgroundColor: '#ffffff', borderRadius: '24px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         
+        {isOffline && (
+          <div style={{ backgroundColor: '#ef4444', color: '#ffffff', padding: '12px', textAlign: 'center', fontSize: '14px', fontWeight: '600' }}>
+            Estás trabajando sin conexión. Visualizando información guardada en tu dispositivo.
+          </div>
+        )}
+
         <div style={{ padding: '24px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '16px' }}>
           <button 
             onClick={() => navigate(-1)} 
