@@ -44,7 +44,10 @@ function PetHealthCard() {
 
         const petResult = await petResponse.json();
         setPetData(petResult);
-        await db.Pets.put(petResult);
+        
+        try {
+          await db.Pets.put(petResult);
+        } catch (err) {}
 
         const recordsResponse = await fetch(`https://bitian.com.ar:27000/MedicalRecords/pet/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
@@ -55,7 +58,9 @@ function PetHealthCard() {
           const res = await recordsResponse.json();
           recordsResult = Array.isArray(res) ? res : (res.$values || []);
           if (recordsResult.length > 0) {
-            await db.MedicalRecords.bulkPut(recordsResult);
+            try {
+              await db.MedicalRecords.bulkPut(recordsResult);
+            } catch (err) {}
           }
         }
 
@@ -68,7 +73,9 @@ function PetHealthCard() {
           const res = await treatmentsResponse.json();
           treatmentsResult = Array.isArray(res) ? res : (res.$values || []);
           if (treatmentsResult.length > 0) {
-            await db.Treatments.bulkPut(treatmentsResult);
+            try {
+              await db.Treatments.bulkPut(treatmentsResult);
+            } catch (err) {}
           }
         }
 
@@ -97,7 +104,9 @@ function PetHealthCard() {
           const vaccinesResult = Array.isArray(res) ? res : (res.$values || []);
           setVaccines(vaccinesResult);
           if (vaccinesResult.length > 0) {
-            await db.Vaccines.bulkPut(vaccinesResult);
+            try {
+              await db.Vaccines.bulkPut(vaccinesResult);
+            } catch (err) {}
           }
         }
 
@@ -106,35 +115,39 @@ function PetHealthCard() {
       } catch (error) {
         setIsOffline(true);
 
-        const localPet = await db.Pets.get(id);
-        if (localPet) {
-          setPetData(localPet);
-        }
-
-        const allRecords = await db.MedicalRecords.toArray();
-        const recordsResult = allRecords.filter(r => String(r.petId || r.PetId || r.petid) === String(id));
-
-        const treatmentsResult = await db.Treatments.toArray();
-
-        const clinicalWithTreatments = recordsResult.map(record => {
-          const recordId = String(record.id || record.Id || '').toLowerCase();
+        try {
+          const allPets = await db.Pets.toArray();
+          const localPet = allPets.find(p => String(p.id || p.Id).toLowerCase() === String(id).toLowerCase());
           
-          const relatedTreatments = treatmentsResult.filter(t => {
-            const treatmentRecordId = String(t.medicalRecordId || t.MedicalRecordId || t.medicalrecordid || '').toLowerCase();
-            return treatmentRecordId === recordId;
+          if (localPet) {
+            setPetData(localPet);
+          }
+          
+          const allRecords = await db.MedicalRecords.toArray();
+          const recordsResult = allRecords.filter(r => String(r.petId || r.PetId || r.petid).toLowerCase() === String(id).toLowerCase());
+
+          const treatmentsResult = await db.Treatments.toArray();
+
+          const clinicalWithTreatments = recordsResult.map(record => {
+            const recordId = String(record.id || record.Id || '').toLowerCase();
+            
+            const relatedTreatments = treatmentsResult.filter(t => {
+              const treatmentRecordId = String(t.medicalRecordId || t.MedicalRecordId || t.medicalrecordid || '').toLowerCase();
+              return treatmentRecordId === recordId;
+            });
+
+            return {
+              ...record,
+              treatments: relatedTreatments
+            };
           });
 
-          return {
-            ...record,
-            treatments: relatedTreatments
-          };
-        });
+          setClinicalHistory(clinicalWithTreatments);
 
-        setClinicalHistory(clinicalWithTreatments);
-
-        const allVaccines = await db.Vaccines.toArray();
-        const vaccinesResult = allVaccines.filter(v => String(v.petId || v.PetId || v.petid) === String(id));
-        setVaccines(vaccinesResult);
+          const allVaccines = await db.Vaccines.toArray();
+          const vaccinesResult = allVaccines.filter(v => String(v.petId || v.PetId || v.petid).toLowerCase() === String(id).toLowerCase());
+          setVaccines(vaccinesResult);
+        } catch (err) {}
 
       } finally {
         setIsLoading(false);
@@ -166,10 +179,27 @@ function PetHealthCard() {
     return `${age} años`;
   };
 
-  if (isLoading || !petData) {
+  if (isLoading) {
     return (
       <div style={{ height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <h2>Cargando cartilla...</h2>
+      </div>
+    );
+  }
+
+  if (!petData) {
+    return (
+      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8fafc', padding: '20px' }}>
+        <div style={{ backgroundColor: '#ef4444', color: '#ffffff', padding: '16px', borderRadius: '12px', textAlign: 'center', maxWidth: '400px', marginBottom: '24px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+          <h3 style={{ margin: '0 0 8px 0', fontSize: '18px', fontWeight: 'bold' }}>Sin conexión</h3>
+          <p style={{ margin: 0, fontSize: '14px' }}>Los datos de esta mascota no se guardaron en tu dispositivo. Conéctate a internet para ver su cartilla.</p>
+        </div>
+        <button 
+          onClick={() => navigate(-1)} 
+          style={{ padding: '12px 24px', borderRadius: '8px', backgroundColor: '#e2e8f0', color: '#0f172a', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px' }}
+        >
+          Volver atrás
+        </button>
       </div>
     );
   }
