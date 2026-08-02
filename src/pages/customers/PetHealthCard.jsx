@@ -124,7 +124,8 @@ function PetHealthCard() {
           
           recordsResult = rawRecords.map(r => ({
             ...r,
-            id: r.id || r.Id
+            id: r.id || r.Id,
+            petId: id 
           }));
 
           if (recordsResult.length > 0) {
@@ -181,7 +182,8 @@ function PetHealthCard() {
           
           const vaccinesResult = rawVaccines.map(v => ({
             ...v,
-            id: v.id || v.Id
+            id: v.id || v.Id,
+            petId: id 
           }));
 
           setVaccines(vaccinesResult);
