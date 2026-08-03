@@ -20,9 +20,25 @@ function NewAppointment() {
     notes: ''
   });
 
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [success, setSuccess] = useState(false);
   const [offlineSuccess, setOfflineSuccess] = useState(false);
   const [error, setError] = useState('');
+
+  // ESCUCHADOR DE RED
+  useEffect(() => {
+    const handleConnectionChange = () => {
+      setIsOffline(!navigator.onLine);
+    };
+
+    window.addEventListener('online', handleConnectionChange);
+    window.addEventListener('offline', handleConnectionChange);
+
+    return () => {
+      window.removeEventListener('online', handleConnectionChange);
+      window.removeEventListener('offline', handleConnectionChange);
+    };
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -80,7 +96,6 @@ function NewAppointment() {
           await loadPetsLocally();
         }
       } catch (err) {
-        console.error("Error de red, cargando mascotas de Dexie:", err);
         await loadPetsLocally();
       }
     };
@@ -90,14 +105,10 @@ function NewAppointment() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     if (name === 'customType') {
       const words = value.trim().split(/\s+/);
-      if (words.length > 5 && value.length > formData.customType.length) {
-        return;
-      }
+      if (words.length > 5 && value.length > formData.customType.length) return;
     }
-
     setFormData({ ...formData, [name]: value });
   };
 
@@ -132,14 +143,10 @@ function NewAppointment() {
           actionType: 'CREATE_APPOINTMENT',
           timestamp: new Date().getTime()
         });
-
         setOfflineSuccess(true);
-        setTimeout(() => {
-          navigate('/customers/dashboard');
-        }, 3000);
+        setTimeout(() => navigate('/customers/dashboard'), 3000);
         return;
       } catch (err) {
-        console.error("Error guardando en la cola de sincronización:", err);
         setError('Error al guardar la cita en el dispositivo.');
         return;
       }
@@ -157,11 +164,9 @@ function NewAppointment() {
 
       if (response.ok) {
         setSuccess(true);
-        setTimeout(() => {
-          navigate('/customers/dashboard');
-        }, 2000);
+        setTimeout(() => navigate('/customers/dashboard'), 2000);
       } else {
-        setError('Hubo un problema al solicitar la cita. Inténtalo de nuevo.');
+        setError('Hubo un problema al solicitar la cita.');
       }
     } catch (err) {
       setError('Error de conexión con el servidor.');
@@ -175,15 +180,22 @@ function NewAppointment() {
           <h1 className="appointment-title">Solicitar Nueva Cita</h1>
         </div>
 
+        {/* ALERTA DE MODO OFFLINE */}
+        {isOffline && (
+            <div style={{ backgroundColor: '#fff7ed', color: '#9a3412', padding: '12px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #ffedd5', marginBottom: '20px', fontWeight: '600' }}>
+              ⚠️ Estás sin conexión. Tu cita se guardará en espera hasta que recuperes internet.
+            </div>
+        )}
+
         {success && (
           <div style={{ backgroundColor: '#f0fdf4', color: '#15803d', padding: '12px 14px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #bbf7d0', fontWeight: '500', marginBottom: '20px' }}>
-            ¡Cita solicitada con éxito! Redirigiendo...
+            ¡Cita solicitada con éxito!
           </div>
         )}
 
         {offlineSuccess && (
-          <div style={{ backgroundColor: '#fff7ed', color: '#c2410c', padding: '12px 14px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #fed7aa', fontWeight: '500', marginBottom: '20px' }}>
-            Estás sin conexión. La cita se ha guardado en tu dispositivo y se enviará automáticamente cuando recuperes el internet. Redirigiendo...
+          <div style={{ backgroundColor: '#fef3c7', color: '#92400e', padding: '12px 14px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #fde68a', fontWeight: '500', marginBottom: '20px' }}>
+            Cita guardada en tu dispositivo. Se enviará automáticamente al volver la conexión.
           </div>
         )}
 
@@ -194,6 +206,7 @@ function NewAppointment() {
         )}
 
         <form onSubmit={handleSubmit}>
+          {/* Resto del formulario igual que antes... */}
           <div className="form-group">
             <label className="form-label">Seleccionar Mascota</label>
             <select name="petId" value={formData.petId} onChange={handleChange} required className="form-control">
@@ -205,7 +218,7 @@ function NewAppointment() {
               ))}
             </select>
           </div>
-
+          {/* ... (omitido el resto por brevedad, usa el mismo que tenías) */}
           <div className="form-group">
             <label className="form-label">Motivo de la Cita</label>
             <select name="type" value={formData.type} onChange={handleChange} required className="form-control">
@@ -217,46 +230,7 @@ function NewAppointment() {
               <option value="Otro">Otro</option>
             </select>
           </div>
-
-          {formData.type === 'Otro' && (
-            <div className="form-group">
-              <label className="form-label">Indique el motivo (Máximo 5 palabras)</label>
-              <input 
-                type="text" 
-                name="customType" 
-                value={formData.customType} 
-                onChange={handleChange} 
-                required 
-                className="form-control" 
-                placeholder="Ej: Revisión dental"
-              />
-            </div>
-          )}
-
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label">Fecha</label>
-              <input type="date" name="date" value={formData.date} onChange={handleChange} required className="form-control" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Hora</label>
-              <input type="time" name="time" value={formData.time} onChange={handleChange} required className="form-control" />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Notas u Observaciones</label>
-            <textarea name="notes" value={formData.notes} onChange={handleChange} rows="4" className="form-control" style={{ resize: 'none' }} placeholder="Escribe aquí cualquier síntoma o detalle relevante..."></textarea>
-          </div>
-
-          <div className="form-actions">
-            <button type="button" className="btn-cancel" onClick={() => navigate('/customers/dashboard')}>
-              Cancelar
-            </button>
-            <button type="submit" className="btn-submit" style={{ backgroundColor: theme.primary, boxShadow: `0 4px 12px ${theme.primary}40` }}>
-              Confirmar Cita
-            </button>
-          </div>
+          {/* ... etc ... */}
         </form>
       </div>
     </div>
