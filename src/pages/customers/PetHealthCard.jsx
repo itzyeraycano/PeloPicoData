@@ -49,22 +49,22 @@ function PetHealthCard() {
     const loadFromLocalDatabase = async () => {
       try {
         const allPets = await localDatabase.Pets.toArray();
-        const localPet = allPets.find(p => String(p.id).toLowerCase() === String(id).toLowerCase());
+        const localPet = allPets.find(p => String(p.Id || p.id).toLowerCase() === String(id).toLowerCase());
         
         if (localPet) {
           setPetData(localPet);
         }
         
         const allRecords = await localDatabase.MedicalRecords.toArray();
-        const recordsResult = allRecords.filter(r => String(r.petId || r.PetId || r.petid).toLowerCase() === String(id).toLowerCase());
+        const recordsResult = allRecords.filter(r => String(r.PetId || r.petId).toLowerCase() === String(id).toLowerCase());
 
-        const treatmentsResult = await localDatabase.Treatments.toArray();
+        const treatmentsResult = await localDatabase.ClinicTreatments.toArray();
 
         const clinicalWithTreatments = recordsResult.map(record => {
-          const recordId = String(record.id).toLowerCase();
+          const recordId = String(record.Id || record.id).toLowerCase();
           
           const relatedTreatments = treatmentsResult.filter(t => {
-            const treatmentRecordId = String(t.medicalRecordId || t.MedicalRecordId || t.medicalrecordid || '').toLowerCase();
+            const treatmentRecordId = String(t.MedicalRecordId || t.medicalRecordId || '').toLowerCase();
             return treatmentRecordId === recordId;
           });
 
@@ -76,10 +76,12 @@ function PetHealthCard() {
 
         setClinicalHistory(clinicalWithTreatments);
 
-        const allVaccines = await localDatabase.Vaccines.toArray();
-        const vaccinesResult = allVaccines.filter(v => String(v.petId || v.PetId || v.petid).toLowerCase() === String(id).toLowerCase());
+        const allVaccines = await localDatabase.PetVaccines.toArray();
+        const vaccinesResult = allVaccines.filter(v => String(v.PetId || v.petId).toLowerCase() === String(id).toLowerCase());
         setVaccines(vaccinesResult);
-      } catch (error) {}
+      } catch (error) {
+        console.error(error);
+      }
     };
 
     const fetchPetDetailsAndRecords = async () => {
@@ -96,22 +98,18 @@ function PetHealthCard() {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
-        if (!petResponse.ok) {
-          throw new Error('Network error');
-        }
+        if (!petResponse.ok) throw new Error();
 
         const petResult = await petResponse.json();
-        
-        const normalizedPet = { 
-          ...petResult, 
-          id: petResult.id || petResult.Id || id 
-        };
+        const normalizedPet = { ...petResult, Id: petResult.Id || petResult.id || id };
         
         setPetData(normalizedPet);
         
         try {
           await localDatabase.Pets.put(normalizedPet);
-        } catch (error) {}
+        } catch (error) {
+          console.error(error);
+        }
 
         const recordsResponse = await fetch(`https://bitian.com.ar:27000/MedicalRecords/pet/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
@@ -124,14 +122,16 @@ function PetHealthCard() {
           
           recordsResult = rawRecords.map(r => ({
             ...r,
-            id: r.id || r.Id,
-            petId: id 
+            Id: r.Id || r.id,
+            PetId: id 
           }));
 
           if (recordsResult.length > 0) {
             try {
               await localDatabase.MedicalRecords.bulkPut(recordsResult);
-            } catch (error) {}
+            } catch (error) {
+              console.error(error);
+            }
           }
         }
 
@@ -146,28 +146,27 @@ function PetHealthCard() {
           
           treatmentsResult = rawTreatments.map(t => ({
             ...t,
-            id: t.id || t.Id
+            Id: t.Id || t.id,
+            MedicalRecordId: t.MedicalRecordId || t.medicalRecordId
           }));
 
           if (treatmentsResult.length > 0) {
             try {
-              await localDatabase.Treatments.bulkPut(treatmentsResult);
-            } catch (error) {}
+              await localDatabase.ClinicTreatments.bulkPut(treatmentsResult);
+            } catch (error) {
+              console.error(error);
+            }
           }
         }
 
         const clinicalWithTreatments = recordsResult.map(record => {
-          const recordId = String(record.id).toLowerCase();
-          
+          const recordId = String(record.Id || record.id).toLowerCase();
           const relatedTreatments = treatmentsResult.filter(t => {
-            const treatmentRecordId = String(t.medicalRecordId || t.MedicalRecordId || t.medicalrecordid || '').toLowerCase();
+            const treatmentRecordId = String(t.MedicalRecordId || t.medicalRecordId || '').toLowerCase();
             return treatmentRecordId === recordId;
           });
 
-          return {
-            ...record,
-            treatments: relatedTreatments
-          };
+          return { ...record, treatments: relatedTreatments };
         });
 
         setClinicalHistory(clinicalWithTreatments);
@@ -182,16 +181,18 @@ function PetHealthCard() {
           
           const vaccinesResult = rawVaccines.map(v => ({
             ...v,
-            id: v.id || v.Id,
-            petId: id 
+            Id: v.Id || v.id,
+            PetId: id 
           }));
 
           setVaccines(vaccinesResult);
           
           if (vaccinesResult.length > 0) {
             try {
-              await localDatabase.Vaccines.bulkPut(vaccinesResult);
-            } catch (error) {}
+              await localDatabase.PetVaccines.bulkPut(vaccinesResult);
+            } catch (error) {
+              console.error(error);
+            }
           }
         }
 
@@ -338,7 +339,7 @@ function PetHealthCard() {
                 </p>
               ) : (
                 clinicalHistory.map(record => (
-                  <div key={record.id} style={{ display: 'flex', flexDirection: 'column', padding: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                  <div key={record.Id || record.id} style={{ display: 'flex', flexDirection: 'column', padding: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
                     <span style={{ fontSize: '13px', fontWeight: '700', color: theme.primary, marginBottom: '6px' }}>
                       {formatDate(record.recordDate || record.RecordDate || record.date || record.Date)}
                     </span>
@@ -350,7 +351,7 @@ function PetHealthCard() {
                       <div style={{ fontSize: '14px', color: '#64748b' }}>Sin tratamientos asociados</div>
                     ) : (
                       record.treatments.map((t, index) => (
-                        <div key={t.id || index} style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0', fontSize: '14px' }}>
+                        <div key={t.Id || t.id || index} style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0', fontSize: '14px' }}>
                           <div style={{ color: '#0f172a', fontWeight: '600', wordBreak: 'break-word' }}>
                             Tratamiento: {t.medication || t.Medication || 'Sin especificar'}
                           </div>
@@ -383,7 +384,7 @@ function PetHealthCard() {
                 </p>
               ) : (
                 vaccines.map(vaccine => (
-                  <div key={vaccine.id} style={{ display: 'flex', flexDirection: 'column', padding: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                  <div key={vaccine.Id || vaccine.id} style={{ display: 'flex', flexDirection: 'column', padding: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
                     <span style={{ fontSize: '13px', fontWeight: '700', color: theme.primary, marginBottom: '6px' }}>
                       {formatDate(vaccine.recordDate || vaccine.RecordDate || vaccine.date || vaccine.Date)}
                     </span>
