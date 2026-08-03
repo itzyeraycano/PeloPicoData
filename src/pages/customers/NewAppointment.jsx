@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { roleThemes } from '../../utils/themeData';
+import { localDatabase } from '../../db';
 import '../../styles.css';
 
 function NewAppointment() {
@@ -20,6 +21,7 @@ function NewAppointment() {
   });
 
   const [success, setSuccess] = useState(false);
+  const [offlineSuccess, setOfflineSuccess] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -28,8 +30,26 @@ function NewAppointment() {
       return;
     }
 
+    const loadPetsLocally = async () => {
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
+        
+        const allLocalPets = await localDatabase.Pets.toArray();
+        const userLocalPets = allLocalPets.filter(p => String(p.UserId || p.userId).toLowerCase() === String(userId).toLowerCase());
+        setPets(userLocalPets);
+      } catch (err) {
+        console.error("Error cargando mascotas locales:", err);
+      }
+    };
+
     const fetchPets = async () => {
       try {
+        if (!navigator.onLine) {
+          await loadPetsLocally();
+          return;
+        }
+
         const payload = JSON.parse(atob(token.split('.')[1]));
         const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
 
@@ -40,10 +60,28 @@ function NewAppointment() {
         if (response.ok) {
           const res = await response.json();
           const fetchedPets = Array.isArray(res) ? res : (res.$values || []);
-          setPets(fetchedPets);
+          
+          const normalizedPets = fetchedPets.map(p => ({
+            ...p,
+            Id: p.Id || p.id,
+            UserId: p.UserId || p.userId || userId
+          }));
+
+          setPets(normalizedPets);
+          
+          if (normalizedPets.length > 0) {
+            try {
+              await localDatabase.Pets.bulkPut(normalizedPets);
+            } catch (e) {
+              console.error("Error guardando mascotas en Dexie:", e);
+            }
+          }
+        } else {
+          await loadPetsLocally();
         }
       } catch (err) {
-        console.error(err);
+        console.error("Error de red, cargando mascotas de Dexie:", err);
+        await loadPetsLocally();
       }
     };
 
@@ -66,6 +104,8 @@ function NewAppointment() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccess(false);
+    setOfflineSuccess(false);
 
     const finalReason = formData.type === 'Otro' ? formData.customType : formData.type;
     const combinedDateTime = `${formData.date}T${formData.time}:00`;
@@ -77,8 +117,36 @@ function NewAppointment() {
       observations: formData.notes
     };
 
+    const apiUrl = 'https://bitian.com.ar:27000/Appointments';
+
+    if (!navigator.onLine) {
+      try {
+        await localDatabase.syncQueue.add({
+          url: apiUrl,
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(appointmentDto),
+          actionType: 'CREATE_APPOINTMENT',
+          timestamp: new Date().getTime()
+        });
+
+        setOfflineSuccess(true);
+        setTimeout(() => {
+          navigate('/customers/dashboard');
+        }, 3000);
+        return;
+      } catch (err) {
+        console.error("Error guardando en la cola de sincronización:", err);
+        setError('Error al guardar la cita en el dispositivo.');
+        return;
+      }
+    }
+
     try {
-      const response = await fetch('https://bitian.com.ar:27000/Appointments', {
+      const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -113,6 +181,12 @@ function NewAppointment() {
           </div>
         )}
 
+        {offlineSuccess && (
+          <div style={{ backgroundColor: '#fff7ed', color: '#c2410c', padding: '12px 14px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #fed7aa', fontWeight: '500', marginBottom: '20px' }}>
+            Estás sin conexión. La cita se ha guardado en tu dispositivo y se enviará automáticamente cuando recuperes el internet. Redirigiendo...
+          </div>
+        )}
+
         {error && (
           <div style={{ backgroundColor: '#fef2f2', color: '#b91c1c', padding: '12px 14px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #fecaca', fontWeight: '500', marginBottom: '20px' }}>
             {error}
@@ -125,8 +199,8 @@ function NewAppointment() {
             <select name="petId" value={formData.petId} onChange={handleChange} required className="form-control">
               <option value="" disabled>Elige una mascota</option>
               {pets.map(pet => (
-                <option key={pet.id || pet.Id} value={pet.id || pet.Id}>
-                  {pet.name || pet.Name}
+                <option key={pet.Id || pet.id} value={pet.Id || pet.id}>
+                  {pet.Name || pet.name}
                 </option>
               ))}
             </select>
@@ -134,7 +208,7 @@ function NewAppointment() {
 
           <div className="form-group">
             <label className="form-label">Motivo de la Cita</label>
-            <select name="type" value={formData.type} onChange={handleChange} required className="form-control" placeholder="Selecciona un motivo">
+            <select name="type" value={formData.type} onChange={handleChange} required className="form-control">
               <option value="" disabled>Selecciona el motivo</option>
               <option value="Consulta General">Consulta General</option>
               <option value="Vacunación">Vacunación</option>
