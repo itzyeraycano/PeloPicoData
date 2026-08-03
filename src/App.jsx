@@ -1,5 +1,8 @@
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { processSyncQueue } from './syncManager';
+
 import Welcome from './pages/Welcome';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -30,6 +33,18 @@ import VetTreatmentDetails from './pages/vets/farm/VetTreatmentDetails';
 import VetSanitationDetails from './pages/vets/farm/VetSanitationDetails';
 
 function App() {
+  useEffect(() => {
+    window.addEventListener('online', processSyncQueue);
+
+    if (navigator.onLine) {
+      processSyncQueue();
+    }
+
+    return () => {
+      window.removeEventListener('online', processSyncQueue);
+    };
+  }, []);
+
   return (
     <AuthProvider>
       <Router>
@@ -62,8 +77,6 @@ function App() {
           <Route path="/vets/farm/holdings/:id/add-sanitation" element={<VetSanitationRecord />} />
           <Route path="/vets/treatments/:id" element={<VetTreatmentDetails />} />
           <Route path="/vets/sanitations/:id" element={<VetSanitationDetails />} />
-
-          
         </Routes>
       </Router>
     </AuthProvider>
