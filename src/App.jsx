@@ -34,6 +34,7 @@ import VetSanitationDetails from './pages/vets/farm/VetSanitationDetails';
 
 function App() {
   useEffect(() => {
+    console.log("APP MONTADA - ESTADO DE RED:", navigator.onLine ? "ONLINE" : "OFFLINE");
     window.addEventListener('online', processSyncQueue);
 
     if (navigator.onLine) {
