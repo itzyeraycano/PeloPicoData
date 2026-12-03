@@ -25,7 +25,6 @@ function NewAppointment() {
   const [offlineSuccess, setOfflineSuccess] = useState(false);
   const [error, setError] = useState('');
 
-  // ESCUCHADOR DE RED
   useEffect(() => {
     const handleConnectionChange = () => {
       setIsOffline(!navigator.onLine);
@@ -50,7 +49,7 @@ function NewAppointment() {
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));
         const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
-        
+
         const allLocalPets = await localDatabase.Pets.toArray();
         const userLocalPets = allLocalPets.filter(p => String(p.UserId || p.userId).toLowerCase() === String(userId).toLowerCase());
         setPets(userLocalPets);
@@ -76,7 +75,7 @@ function NewAppointment() {
         if (response.ok) {
           const res = await response.json();
           const fetchedPets = Array.isArray(res) ? res : (res.$values || []);
-          
+
           const normalizedPets = fetchedPets.map(p => ({
             ...p,
             Id: p.Id || p.id,
@@ -84,7 +83,7 @@ function NewAppointment() {
           }));
 
           setPets(normalizedPets);
-          
+
           if (normalizedPets.length > 0) {
             try {
               await localDatabase.Pets.bulkPut(normalizedPets);
@@ -180,16 +179,15 @@ function NewAppointment() {
           <h1 className="appointment-title">Solicitar Nueva Cita</h1>
         </div>
 
-        {/* ALERTA DE MODO OFFLINE */}
         {isOffline && (
-            <div style={{ backgroundColor: '#fff7ed', color: '#9a3412', padding: '12px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #ffedd5', marginBottom: '20px', fontWeight: '600' }}>
-              ⚠️ Estás sin conexión. Tu cita se guardará en espera hasta que recuperes internet.
-            </div>
+          <div style={{ backgroundColor: '#fff7ed', color: '#9a3412', padding: '12px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #ffedd5', marginBottom: '20px', fontWeight: '600' }}>
+            ⚠️ Estás sin conexión. Tu cita se guardará en espera hasta que recuperes internet.
+          </div>
         )}
 
         {success && (
           <div style={{ backgroundColor: '#f0fdf4', color: '#15803d', padding: '12px 14px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', border: '1px solid #bbf7d0', fontWeight: '500', marginBottom: '20px' }}>
-            ¡Cita solicitada con éxito!
+            ¡Cita solicitada con éxito! Redirigiendo...
           </div>
         )}
 
@@ -206,7 +204,6 @@ function NewAppointment() {
         )}
 
         <form onSubmit={handleSubmit}>
-          {/* Resto del formulario igual que antes... */}
           <div className="form-group">
             <label className="form-label">Seleccionar Mascota</label>
             <select name="petId" value={formData.petId} onChange={handleChange} required className="form-control">
@@ -218,7 +215,7 @@ function NewAppointment() {
               ))}
             </select>
           </div>
-          {/* ... (omitido el resto por brevedad, usa el mismo que tenías) */}
+
           <div className="form-group">
             <label className="form-label">Motivo de la Cita</label>
             <select name="type" value={formData.type} onChange={handleChange} required className="form-control">
@@ -230,7 +227,46 @@ function NewAppointment() {
               <option value="Otro">Otro</option>
             </select>
           </div>
-          {/* ... etc ... */}
+
+          {formData.type === 'Otro' && (
+            <div className="form-group">
+              <label className="form-label">Indique el motivo (Máximo 5 palabras)</label>
+              <input
+                type="text"
+                name="customType"
+                value={formData.customType}
+                onChange={handleChange}
+                required
+                className="form-control"
+                placeholder="Ej: Revisión dental"
+              />
+            </div>
+          )}
+
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">Fecha</label>
+              <input type="date" name="date" value={formData.date} onChange={handleChange} required className="form-control" />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Hora</label>
+              <input type="time" name="time" value={formData.time} onChange={handleChange} required className="form-control" />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Notas u Observaciones</label>
+            <textarea name="notes" value={formData.notes} onChange={handleChange} rows="4" className="form-control" style={{ resize: 'none' }} placeholder="Escribe aquí cualquier síntoma o detalle relevante..."></textarea>
+          </div>
+
+          <div className="form-actions">
+            <button type="button" className="btn-cancel" onClick={() => navigate('/customers/dashboard')}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn-submit" style={{ backgroundColor: theme.primary, boxShadow: `0 4px 12px ${theme.primary}40` }}>
+              Confirmar Cita
+            </button>
+          </div>
         </form>
       </div>
     </div>
